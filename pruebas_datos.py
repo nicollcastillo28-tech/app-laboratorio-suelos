@@ -297,6 +297,13 @@ def _expansion_lambe():
     return d
 
 
+def _desgaste_angeles():
+    d = {"dg_norma": "INV E-218-13"}
+    for i, p2 in enumerate((3780, 3760, 3790), start=1):
+        d.update({f"dg_{i}_grad": "B", f"dg_{i}_p1": "5000", f"dg_{i}_p2": str(p2)})
+    return d
+
+
 _GENERADORES = {
     "granulometria": _granulometria, "humedad": _humedad_natural, "masa-unitaria": _masa_unitaria, "limites": _limites,
     "pasa200": _pasa200, "cbr": _cbr, "corte-directo": _corte_directo, "gravedad-especifica": _gravedad_especifica,
@@ -305,6 +312,7 @@ _GENERADORES = {
     "carga-puntual": _carga_puntual, "solidez-sulfatos": _solidez_sulfatos, "terrones-arcilla": _terrones_arcilla,
     "alargamiento-aplanamiento": _alargamiento_aplanamiento, "caras-fracturadas": _caras_fracturadas,
     "expansion-lambe": _expansion_lambe,
+    "desgaste-angeles": _desgaste_angeles,
 }
 
 # Condición del ensayo (temperatura y humedad del laboratorio) que se comparte entre los ensayos de una muestra.

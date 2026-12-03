@@ -124,5 +124,11 @@
     "origen": "GDA-FLC-043 INFORME DE RESULTADOS COMPRESION EN ROCA METODO B.xlsx",
     "destino": "GDA-FLC-043_compresion_roca.xlsx",
     "sha256": "7d968a3c7004e3ed73aabb0fdae59344e64e03e04f63e361a3a512e827ec0b38"
+  },
+  {
+    "codigo": "GDA-FLC-044",
+    "origen": "GDA-FLC-044 INFORME DE RESULTADOS DESGASTE EN LA MAQUINA DE LOS ANGELES.xlsx",
+    "destino": "GDA-FLC-044_desgaste_los_angeles.xlsx",
+    "sha256": "12eb751c5ac135becf0b86dcf80377b1478de1df18f5c5d8b3b296efb5780f6f"
   }
 ]

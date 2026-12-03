@@ -85,6 +85,8 @@ def _partes_del_total():
     for n in range(19, 27):   # caras fracturadas: dos o más caras ≤ una o más caras ≤ masa retenida
         yield f"cf_{n}_una", f"cf_{n}_ret"
         yield f"cf_{n}_dos", f"cf_{n}_una"
+    for n in range(1, 4):   # desgaste de Los Ángeles: la masa después del ensayo (P2) no puede pesar más que la inicial (P1)
+        yield f"dg_{n}_p2", f"dg_{n}_p1"
     for t in ("alar", "apla"):
         for n in range(1, 8):
             yield f"aa_{t}_{n}_par", f"aa_{t}_{n}_ini"

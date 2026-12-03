@@ -126,6 +126,12 @@ FUENTES = {
         "url": "",
         "nota": "Formato condicional de las celdas Y25 y Z25 del Excel oficial (Y25 > Z25 + 1, o Z25 > Y25 + 1).",
         "estado": "criterio"},
+    "inv_e218": {
+        "titulo": "INV E-218-13 e INV E-219-13, desgaste en la máquina de Los Ángeles (INVIAS, Sección 200)",
+        "url": "",
+        "nota": "Masa total de la muestra: gradaciones A a D 5000 ± 10 g; 1: 10000 ± 100; 2: 10000 ± 75; 3: 10000 ± 50 g. Dos ensayos del mismo "
+                "operario (E-218) no deberían diferir en más del 5,7 % de su promedio.",
+        "estado": "verificada"},
     "fisica": {
         "titulo": "Relaciones físicas básicas de suelos (sin fuente externa)",
         "url": "",
@@ -626,6 +632,27 @@ def _expansion_lambe(v, material, ctx):
     return out
 
 
+def _desgaste_angeles(v, material, ctx):
+    """Masa inicial según la gradación, pérdida posible y repetibilidad entre pruebas de la misma gradación (INV E-218-13, numeral 9.1)."""
+    out, por_grad = [], {}
+    for n, grad, p1, p2, pct in v.get("pruebas") or []:
+        info = (v.get("gradaciones") or {}).get(grad)
+        if info and _num(p1) and abs(p1 - info[1]) > info[2]:
+            out.append(_a("revisar", f"Prueba N{n}: P1 = {_f(p1, 1)} g y la gradación {grad} pide {info[1]} ± {info[2]} g ({info[0]}).", "inv_e218"))
+        if _num(p1) and _num(p2) and p2 > p1:
+            out.append(_a("alto", f"Prueba N{n}: la masa después del ensayo ({_f(p2, 1)} g) es mayor que la inicial ({_f(p1, 1)} g).", "fisica"))
+        elif _num(pct):
+            por_grad.setdefault(grad, []).append(pct)
+    for grad, pcts in por_grad.items():
+        info = (v.get("gradaciones") or {}).get(grad)
+        if info and info[0] == "INV E-218-13" and len(pcts) > 1:
+            media = sum(pcts) / len(pcts)
+            if media > 0 and (max(pcts) - min(pcts)) / media * 100 > 5.7:
+                out.append(_a("revisar", f"Las pruebas con gradación {grad} difieren entre sí ({_f(min(pcts), 1)} % y {_f(max(pcts), 1)} %) más del "
+                                         "5,7 % de su promedio.", "inv_e218"))
+    return out
+
+
 def _caras_fracturadas(v, material, ctx):
     """Chequeos físicos: en cada tamiz, la masa con dos o más caras no puede pasar de la de una o más caras, ni esta de la masa retenida; los
     porcentajes totales están entre 0 y 100 %."""
@@ -647,6 +674,7 @@ def _caras_fracturadas(v, material, ctx):
 _REGLAS = {
     "caras-fracturadas": _caras_fracturadas,
     "expansion-lambe": _expansion_lambe,
+    "desgaste-angeles": _desgaste_angeles,
     "alargamiento-aplanamiento": _alargamiento_aplanamiento,
     "humedad": _humedad, "limites": _limites, "granulometria": _granulometria, "pasa200": _granulometria,
     "proctor": _proctor, "cbr": _cbr, "corte-directo": _corte_directo, "masa-unitaria": _masa_unitaria,

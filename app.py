@@ -160,6 +160,7 @@ TEMPLATE_TERRONES_ARCILLA = os.path.join(BASE_DIR, "templates", "GDA-FLC-034_ter
 TEMPLATE_ALARGAMIENTO_APLANAMIENTO = os.path.join(BASE_DIR, "templates", "GDA-FLC-026_alargamiento_aplanamiento.xlsx")
 TEMPLATE_CARAS_FRACTURADAS = os.path.join(BASE_DIR, "templates", "GDA-FLC-032_caras_fracturadas.xlsx")
 TEMPLATE_EXPANSION_LAMBE = os.path.join(BASE_DIR, "templates", "GDA-FLC-024_expansion_lambe.xlsx")
+TEMPLATE_DESGASTE_ANGELES = os.path.join(BASE_DIR, "templates", "GDA-FLC-044_desgaste_los_angeles.xlsx")
 TEMPLATE_VERIFICACION_BALANZAS = os.path.join(BASE_DIR, "templates", "GDA-FL-029_verificacion_balanzas.xlsx")
 
 ROLE_LABELS = {"jefe": "Jefe de Laboratorio", "laboratorista": "Laboratorista", "ingeniero": "Director Técnico"}
@@ -1098,7 +1099,7 @@ SIEVES = [
     ("s_60", "No. 60", "0.25", "E32"), ("s_100", "No. 100", "0.149", "E33"), ("s_200", "No. 200", "0.075", "E34"),
 ]
 
-ASSAY_LABELS = {"granulometria": "Granulometría", "humedad": "Contenido de humedad", "masa-unitaria": "Peso unitario", "limites": "Límites de Atterberg", "pasa200": "Pasa 200", "cbr": "CBR", "corte-directo": "Corte Directo", "gravedad-especifica": "Gravedad específica", "proctor": "Proctor", "materia-organica": "Materia orgánica", "limite-contraccion": "Límite de contracción", "consolidacion": "Consolidación", "compresion-inconfinada": "Compresión inconfinada", "compresion-roca": "Compresión en roca", "carga-puntual": "Carga puntual", "solidez-sulfatos": "Solidez en sulfatos", "terrones-arcilla": "Terrones de arcilla", "alargamiento-aplanamiento": "Alargamiento y aplanamiento", "caras-fracturadas": "Caras fracturadas", "expansion-lambe": "Expansión Lambe"}
+ASSAY_LABELS = {"granulometria": "Granulometría", "humedad": "Contenido de humedad", "masa-unitaria": "Peso unitario", "limites": "Límites de Atterberg", "pasa200": "Pasa 200", "cbr": "CBR", "corte-directo": "Corte Directo", "gravedad-especifica": "Gravedad específica", "proctor": "Proctor", "materia-organica": "Materia orgánica", "limite-contraccion": "Límite de contracción", "consolidacion": "Consolidación", "compresion-inconfinada": "Compresión inconfinada", "compresion-roca": "Compresión en roca", "carga-puntual": "Carga puntual", "solidez-sulfatos": "Solidez en sulfatos", "terrones-arcilla": "Terrones de arcilla", "alargamiento-aplanamiento": "Alargamiento y aplanamiento", "caras-fracturadas": "Caras fracturadas", "expansion-lambe": "Expansión Lambe", "desgaste-angeles": "Desgaste Los Ángeles"}
 # Título oficial de cada ensayo, tal como está en el encabezado de su plantilla de Excel (los mismos nombres y normas), para mostrarlo en la
 # pantalla del ensayo y que no diga solo "CBR". Los ensayos que cambian de título según lo que se elige adentro (método, norma, tipo de gravedad
 # específica) se resuelven en titulo_oficial_ensayo.
@@ -1123,6 +1124,7 @@ TITULOS_ENSAYO = {
     "alargamiento-aplanamiento": "ÍNDICES DE APLANAMIENTO Y DE ALARGAMIENTO DE LOS AGREGADOS PARA CARRETERAS INV E – 230 – 13",
     "caras-fracturadas": "PORCENTAJE DE PARTÍCULAS FRACTURADAS EN UN AGREGADO GRUESO INV E – 227 – 13",
     "expansion-lambe": "DETERMINACIÓN DEL POTENCIAL DE CAMBIO VOLUMÉTRICO DE UN SUELO EMPLEANDO EL APARATO DE LAMBE INV E – 120 – 13",
+    "desgaste-angeles": "RESISTENCIA A LA DEGRADACIÓN DE LOS AGREGADOS POR MEDIO DE LA MÁQUINA DE LOS ÁNGELES INV E – 218 – 13 / E – 219 – 13",
 }
 _TITULO_GESP = {
     "fino": "DENSIDAD, DENSIDAD RELATIVA (GRAVEDAD ESPECÍFICA) Y ABSORCIÓN DEL AGREGADO FINO INV E – 222 – 13",
@@ -1172,6 +1174,7 @@ NORMAS_ENSAYO = {
     "alargamiento-aplanamiento": ["INV E-230-13"],
     "caras-fracturadas": ["INV E-227-13", "ASTM D5821"],
     "expansion-lambe": ["INV E-120-13"],
+    "desgaste-angeles": ["INV E-218-13", "INV E-219-13"],
 }
 STATUS_LABELS = {"sin-iniciar": "Sin iniciar", "en-proceso": "En ejecución", "finalizado": "Finalizado", "no-realizado": "No realizado"}
 STATUS_BADGE = {"sin-iniciar": "badge-danger", "en-proceso": "badge-warning", "finalizado": "badge-success", "no-realizado": "badge-muted"}
@@ -1896,6 +1899,7 @@ SUPPORTED_ASSAY_MAP = {
     "Alargamiento y aplanamiento": "alargamiento-aplanamiento",
     "Caras fracturadas": "caras-fracturadas",
     "Expansión Lambe": "expansion-lambe",
+    "Desgaste": "desgaste-angeles",
 }
 
 
@@ -10433,6 +10437,7 @@ CAMPOS_REQUERIDOS_POR_TIPO = {
         ("lam_metodo", "Método de compactación"), ("lam_diametro", "Diámetro del anillo (cm)"), ("lam_altura", "Altura del anillo (cm)"),
         ("lam_masa_anillo", "Masa del anillo (g)"), ("lam_masa_inicial", "Masa del anillo + muestra inicial (g)"),
     ],
+    "desgaste-angeles": [("dg_1_grad", "Gradación usada (prueba N1)"), ("dg_1_p1", "P1 (g), prueba N1"), ("dg_1_p2", "P2 (g), prueba N1")],
 }
 
 
@@ -14171,6 +14176,150 @@ def generar_excel_expansion_lambe(codigo, perf_codigo, muestra, project, data, o
     return alinear_a_la_izquierda(excel, parte, ["D46"]) if c.get("D46") else excel
 
 
+# ════════════════════════════════════════════════════════════════════
+# DESGASTE EN LA MÁQUINA DE LOS ÁNGELES — INV E-218-13 (gradaciones A a D, tamaños menores de 37,5 mm) e INV E-219-13 (gradaciones 1 a 3,
+# mayores de 19 mm), informe GDA-FLC-044. Hasta tres pruebas (N1, N2, N3). La gradación fija las esferas, las revoluciones y la norma
+# (Tablas 218-1 y 219-1). Pérdida = (P1 − P2) / P1 × 100, con P2 lavada sobre el tamiz No. 12.
+# ════════════════════════════════════════════════════════════════════
+# gradación -> (norma, esferas, revoluciones, masa total (g), tolerancia (g), [(pasa, retiene, masa de la fracción (g))])
+DG_GRADACIONES = {
+    "A": ("INV E-218-13", 12, 500, 5000, 10, [('1 1/2"', '1"', "1250 ± 25"), ('1"', '3/4"', "1250 ± 25"), ('3/4"', '1/2"', "1250 ± 10"),
+                                              ('1/2"', '3/8"', "1250 ± 10")]),
+    "B": ("INV E-218-13", 11, 500, 5000, 10, [('3/4"', '1/2"', "2500 ± 10"), ('1/2"', '3/8"', "2500 ± 10")]),
+    "C": ("INV E-218-13", 8, 500, 5000, 10, [('3/8"', '1/4"', "2500 ± 10"), ('1/4"', "No. 4", "2500 ± 10")]),
+    "D": ("INV E-218-13", 6, 500, 5000, 10, [("No. 4", "No. 8", "5000 ± 10")]),
+    "1": ("INV E-219-13", 12, 1000, 10000, 100, [('3"', '2 1/2"', "2500 ± 50"), ('2 1/2"', '2"', "2500 ± 50"), ('2"', '1 1/2"', "5000 ± 50")]),
+    "2": ("INV E-219-13", 12, 1000, 10000, 75, [('2"', '1 1/2"', "5000 ± 50"), ('1 1/2"', '1"', "5000 ± 25")]),
+    "3": ("INV E-219-13", 12, 1000, 10000, 50, [('1 1/2"', '1"', "5000 ± 25"), ('1"', '3/4"', "5000 ± 25")]),
+}
+EQUIPO_DESGASTE_ANGELES = ["Balanza GDA-E-012", "Balanza GDA-E-011", "Horno GDA-E-007", "Horno GDA-E-404", "Máquina de Los Ángeles",
+                           "Esferas de acero", "Tamiz No. 12"]
+# prueba -> columnas del informe para (esferas, revoluciones y gradación, masas). Las filas 21 y 22 de N1 no están combinadas: van en la
+# columna del medio (F) para que queden centradas bajo el título.
+DG_PRUEBAS = ((1, "E", "F", "E"), (2, "H", "H", "H"), (3, "I", "I", "I"))
+
+
+def _dg_calculo(data):
+    pruebas = []
+    for i, *_cols in DG_PRUEBAS:
+        grad = str(data.get(f"dg_{i}_grad") or "")
+        info = DG_GRADACIONES.get(grad)
+        p1, p2 = to_float(data.get(f"dg_{i}_p1")), to_float(data.get(f"dg_{i}_p2"))
+        completa = bool(p1) and p2 is not None
+        pruebas.append({"n": i, "grad": grad if info else "", "norma": info[0] if info else None, "esferas": info[1] if info else None,
+                        "rev": info[2] if info else None, "p1": p1, "p2": p2, "perdida": p1 - p2 if completa else None,
+                        "pct": (p1 - p2) / p1 * 100 if completa else None})
+    hechas = [p for p in pruebas if p["pct"] is not None]
+    grads = {p["grad"] for p in hechas}
+    return {"pruebas": pruebas, "normas": sorted({p["norma"] for p in pruebas if p["norma"]}),
+            # el promedio solo tiene sentido entre pruebas de la misma gradación
+            "promedio": sum(p["pct"] for p in hechas) / len(hechas) if hechas and len(grads) == 1 else None}
+
+
+def resultados_desgaste_angeles(data):
+    r = _dg_calculo(data)
+    filas = []
+    for p in r["pruebas"]:
+        if p["pct"] is not None:
+            filas.append((f"Prueba N{p['n']} — pérdida (g)", fmt_num(p["perdida"], 1)))
+            filas.append((f"Prueba N{p['n']} — pérdida (%)", fmt_num(p["pct"], 1)))
+    if r["promedio"] is not None:
+        filas.append(("Pérdida por abrasión e impacto, promedio (redondeada a 1 %)", f"{math.floor(r['promedio'] + 0.5)} %"))
+    return filas
+
+
+def render_desgaste_angeles_form(data, assay_id):
+    render_equipo(data, "dg", EQUIPO_DESGASTE_ANGELES)
+    anchos = [1.3, 1, 1, 1]
+
+    def _fila(etiqueta):
+        row = st.columns(anchos, vertical_alignment="center")
+        row[0].markdown(f'<div style="font-size:14px;">{etiqueta}</div>', unsafe_allow_html=True)
+        return row[1:]
+
+    def _calculado(col, valor):
+        col.markdown(f'<div style="text-align:center;font-weight:700;color:{PRIMARY};">{valor if valor not in (None, "") else "—"}</div>',
+                     unsafe_allow_html=True)
+
+    with st.container(border=True):
+        st.markdown(card_header_html("autorenew", "Pruebas de Desgaste"), unsafe_allow_html=True)
+        st.caption("Escoge la gradación de cada prueba: las esferas, las revoluciones y la norma salen solas. Deja vacías las pruebas que no se hagan.")
+        for col, texto in zip(_fila(""), ("N1", "N2", "N3")):
+            col.markdown(f'<div class="cell-muted" style="text-align:center;font-weight:700;">{texto}</div>', unsafe_allow_html=True)
+        opciones = [""] + list(DG_GRADACIONES)
+        for (i, *_c), col in zip(DG_PRUEBAS, _fila("Gradación usada")):
+            key = f"dg_{i}_grad"
+            actual = str(data.get(key) or "")
+            data[key] = col.selectbox(f"Gradación usada, prueba N{i}", opciones, index=opciones.index(actual) if actual in opciones else 0,
+                                      format_func=lambda g: g or "—", key=f"{key}_{assay_id}", label_visibility="collapsed")
+        pruebas = _dg_calculo(data)["pruebas"]
+        for etiqueta, campo in (("No. de esferas", "esferas"), ("No. de revoluciones", "rev")):
+            for p, col in zip(pruebas, _fila(etiqueta)):
+                _calculado(col, p[campo])
+        for etiqueta, sufijo in (("P1: masa seca antes del ensayo (g)", "p1"), ("P2: masa seca después, lavada sobre No. 12 (g)", "p2")):
+            for (i, *_c), col in zip(DG_PRUEBAS, _fila(etiqueta)):
+                key = f"dg_{i}_{sufijo}"
+                data[key] = col.text_input(f"{sufijo.upper()} (g), prueba N{i}", value=data.get(key, ""), key=f"{key}_{assay_id}",
+                                           label_visibility="collapsed", placeholder="0")
+        pruebas = _dg_calculo(data)["pruebas"]
+        for etiqueta, campo in (("Pérdida (g)", "perdida"), ("% de pérdida", "pct")):
+            for p, col in zip(pruebas, _fila(etiqueta)):
+                _calculado(col, fmt_num(p[campo], 1) if p[campo] is not None else None)
+    calculo = _dg_calculo(data)
+    data["dg_norma"] = " / ".join(calculo["normas"]) or "INV E-218-13"
+    elegidas = sorted({p["grad"] for p in calculo["pruebas"] if p["grad"]})
+    if elegidas:
+        with st.expander("Masas por fracción de la gradación (norma)", icon=":material/menu_book:"):
+            for grad in elegidas:
+                norma, _e, _r, total, tol, fracciones = DG_GRADACIONES[grad]
+                st.markdown(f"**Gradación {grad}** · {norma} · total {total} ± {tol} g")
+                st.markdown(param_table_ncol_html(("PASA TAMIZ", "RETIENE TAMIZ", "MASA (g)"), fracciones), unsafe_allow_html=True)
+    with resultados_desplegable():
+        filas = resultados_desgaste_angeles(data)
+        if filas:
+            st.markdown(param_table_html(filas, header_left="RESULTADO", header_right="VALOR"), unsafe_allow_html=True)
+        else:
+            st.caption("Se muestran cuando haya P1 y P2 de al menos una prueba.")
+
+
+@_exportacion_controlada
+def generar_excel_desgaste_angeles(codigo, perf_codigo, muestra, project, data, observaciones_ensayo=""):
+    """Informe GDA-FLC-044: encabezado, esferas, revoluciones, gradación, P1 y P2 de cada prueba y observaciones. La pérdida (g y %) la
+    calcula el Excel."""
+    c = {}
+    c["D6"] = project.get("cliente", "") if project else ""
+    c["D7"] = project["nombre"] if project else codigo
+    c["D8"] = project.get("correo_cliente", "") if project else ""
+    c["D9"] = project.get("localizacion", "") if project else ""
+    if project and project.get("muestra_tomada_por"):
+        c["D10"] = project["muestra_tomada_por"]
+    c["K6"] = _fecha_ddmmaaaa(_fecha_recepcion_perf(codigo, perf_codigo, project)) if project else ""
+    c["K7"] = _fecha_ddmmaaaa(fecha_ejecucion_informe(muestra, [data])) if project else ""
+    c["K8"] = _fecha_ddmmaaaa(fecha_emision_hoy()) if project else ""
+    c["L9"] = project.get("numero", "") if project else ""
+    c["M9"] = project.get("anio", "") if project else ""
+    perf = get_perforacion(codigo, perf_codigo)
+    c["D12"] = TIPO_PERFORACION_EXCEL.get(perf["tipo"], "") if perf else ""
+    c["F12"] = perf_para_encabezado(perf_codigo, muestra, perf_codigo)
+    c["H12"] = muestra_para_encabezado(perf_codigo, muestra)
+    c["K12"] = to_float(muestra.get("profundidad_de"))
+    c["M12"] = to_float(muestra.get("profundidad_hasta"))
+    c["D13"] = descripcion_para_informe(muestra)
+    for p, (_i, col_esferas, col_medio, col_masas) in zip(_dg_calculo(data)["pruebas"], DG_PRUEBAS):
+        # esferas, revoluciones y gradación van como texto: la columna I trae formato de dos decimales y saldría «12,00»
+        c[f"{col_esferas}20"] = str(p["esferas"]) if p["esferas"] else None
+        c[f"{col_medio}21"] = str(p["rev"]) if p["rev"] else None
+        c[f"{col_medio}22"] = p["grad"] or None
+        c[f"{col_masas}23"] = p["p1"]
+        c[f"{col_masas}24"] = p["p2"]
+    if (observaciones_ensayo or "").strip():
+        c["D42"] = observaciones_ensayo.strip()
+    plantilla = _plantilla_informe_bytes(TEMPLATE_DESGASTE_ANGELES)
+    parte = _parte_hoja_informe(plantilla, "FORMATO")
+    excel = escribir_entradas(plantilla, parte, c)
+    return alinear_a_la_izquierda(excel, parte, ["D42"]) if c.get("D42") else excel
+
+
 # Paquetes por perforación (y descarga desde la tarjeta del ensayo en la muestra) de los ensayos que tienen una sola hoja «FORMATO» por muestra
 # y se definen arriba: Peso unitario Método B (su propia plantilla, GDA-FLC-030), Solidez en sulfatos, Terrones de arcilla y Alargamiento y
 # aplanamiento. Se agregan aquí porque sus generadores recién quedan definidos (nombrarlos antes sería un NameError al cargar el módulo).
@@ -14190,6 +14339,8 @@ _PAQUETES_UNA_HOJA = {
                           "prefijo": "Caras_fracturadas", "etiqueta": "Caras fracturadas", "bitacora": "Caras fracturadas"},
     "expansion-lambe": {"hoja": "FORMATO", "generar": generar_excel_expansion_lambe, "ext": "xlsx", "mime": _XLSX,
                         "prefijo": "Expansion_Lambe", "etiqueta": "Expansión Lambe", "bitacora": "Expansión Lambe"},
+    "desgaste-angeles": {"hoja": "FORMATO", "generar": generar_excel_desgaste_angeles, "ext": "xlsx", "mime": _XLSX,
+                         "prefijo": "Desgaste_Los_Angeles", "etiqueta": "Desgaste Los Ángeles", "bitacora": "Desgaste"},
 }
 EXCEL_LOTE_CONFIG.update(_PAQUETES_UNA_HOJA)
 EXCEL_INDIVIDUAL_CONFIG.update({t: c for t, c in _PAQUETES_UNA_HOJA.items() if t != "masa-unitaria-b"})
@@ -14905,6 +15056,23 @@ def render_read_only_summary(tipo, data, laboratorista="—", muestra_id=None):
                 grafica_expansion_lambe(data)
         equipos, norma = data.get("lam_equipos", []), data.get("lam_norma", "—")
 
+    elif tipo == "desgaste-angeles":
+        calculo = _dg_calculo(data)
+        with st.container(border=True):
+            st.markdown(card_header_html("autorenew", "Pruebas de Desgaste"), unsafe_allow_html=True)
+            filas_dg = [("Gradación usada", *[p["grad"] or None for p in calculo["pruebas"]]),
+                        ("No. de esferas", *[p["esferas"] for p in calculo["pruebas"]]),
+                        ("No. de revoluciones", *[p["rev"] for p in calculo["pruebas"]]),
+                        ("P1 (g)", *[data.get(f"dg_{i}_p1") for i in (1, 2, 3)]),
+                        ("P2 (g)", *[data.get(f"dg_{i}_p2") for i in (1, 2, 3)]),
+                        ("% de pérdida", *[fmt_num(p["pct"], 1) if p["pct"] is not None else None for p in calculo["pruebas"]])]
+            st.markdown(param_table_ncol_html(("PARÁMETRO", "N1", "N2", "N3"), filas_dg), unsafe_allow_html=True)
+        resultados = resultados_desgaste_angeles(data)
+        if resultados:
+            with resultados_desplegable():
+                st.markdown(param_table_html(resultados, header_left="RESULTADO", header_right="VALOR"), unsafe_allow_html=True)
+        equipos, norma = data.get("dg_equipos", []), data.get("dg_norma", "—")
+
     elif tipo == "caras-fracturadas":
         calculo = _cf_calculo(data)
         with st.container(border=True):
@@ -15120,6 +15288,7 @@ _RESULTADOS_SIMPLES = {
     "carga-puntual": "resultados_carga_puntual", "solidez-sulfatos": "resultados_solidez_sulfatos",
     "terrones-arcilla": "resultados_terrones_arcilla", "alargamiento-aplanamiento": "resultados_alargamiento_aplanamiento",
     "caras-fracturadas": "resultados_caras_fracturadas",
+    "desgaste-angeles": "resultados_desgaste_angeles",
     "consolidacion": "resultados_consolidacion", "limite-contraccion": "resultados_limite_contraccion",
 }
 
@@ -15284,6 +15453,9 @@ def _valores_alertas(tipo, data, muestra):
         r = _lam_calculo(data)
         return [{"lecturas": [(x["t"], x["kn"]) for x in r["lecturas"] if x["kn"] is not None], "humedad": r["humedad"],
                  "unitario": r["unitario"], "indice": r["indice"], "fuera": r["fuera"]}]
+    if tipo == "desgaste-angeles":
+        return [{"pruebas": [(p["n"], p["grad"], p["p1"], p["p2"], p["pct"]) for p in _dg_calculo(data)["pruebas"]],
+                 "gradaciones": {g: (v[0], v[3], v[4]) for g, v in DG_GRADACIONES.items()}}]
     if tipo == "caras-fracturadas":
         r = _cf_calculo(data)
         return [{"filas": [(f["ret"], f["una"], f["dos"]) for f in r["filas"]], "pct_una": r["pct_una"], "pct_dos": r["pct_dos"]}]
@@ -15925,6 +16097,8 @@ def render_assay_form(prueba=False):
             render_caras_fracturadas_form(data, assay_id)
         elif assay["tipo"] == "expansion-lambe":
             render_expansion_lambe_form(data, assay_id)
+        elif assay["tipo"] == "desgaste-angeles":
+            render_desgaste_angeles_form(data, assay_id)
 
         # Si el suelo no tiene límites, las observaciones traen por defecto la razón (se puede cambiar); no se pisa lo que ya esté escrito.
         obs_inicial = assay.get("observations", "")
@@ -16365,6 +16539,17 @@ def render_assay_form(prueba=False):
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True,
             key="dl_expansion_lambe")
 
+    if not motivo_no_realizado and not exportacion_en_revision and assay["tipo"] == "desgaste-angeles" and muestra:
+        st.markdown("---")
+        st.markdown('<div class="section-title">Exportar</div>', unsafe_allow_html=True)
+        st.download_button(
+            "Descargar Excel (informe GDA-FLC-044 de Desgaste en la máquina de Los Ángeles)", icon=":material/download:",
+            on_click=_marcar_emision, args=(codigo, perf_codigo),
+            data=lambda: generar_excel_desgaste_angeles(codigo, perf_codigo, muestra, project, data, assay.get("observations", "")),
+            file_name=f"Desgaste_Los_Angeles_{muestra['id_unico']}.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True,
+            key="dl_desgaste_angeles")
+
     if not motivo_no_realizado and not exportacion_en_revision and assay["tipo"] == "consolidacion" and muestra:
         st.markdown("---")
         st.markdown('<div class="section-title">Exportar</div>', unsafe_allow_html=True)
@@ -16518,6 +16703,7 @@ def _equipos_ejemplo(tipo, data):
         "alargamiento-aplanamiento": {"aa_equipos": EQUIPO_ALARGAMIENTO_APLANAMIENTO},
         "caras-fracturadas": {"cf_equipos": EQUIPO_CARAS_FRACTURADAS},
         "expansion-lambe": {"lam_equipos": EQUIPO_EXPANSION_LAMBE},
+        "desgaste-angeles": {"dg_equipos": EQUIPO_DESGASTE_ANGELES},
     }
     return {clave: list(lista[:3]) for clave, lista in por_tipo.get(tipo, {}).items()}
 
