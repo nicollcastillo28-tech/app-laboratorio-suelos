@@ -14199,6 +14199,24 @@ EQUIPO_DESGASTE_ANGELES = ["Balanza GDA-E-012", "Balanza GDA-E-011", "Horno GDA-
 DG_PRUEBAS = ((1, "E", "F", "E"), (2, "H", "H", "H"), (3, "I", "I", "I"))
 
 
+def _dg_completar_carga(data, assay_id, i):
+    """Esferas y revoluciones de la prueba i: al escoger (o cambiar) la gradación se llenan con lo que pide la norma; se pueden corregir
+    a mano y, mientras no cambie la gradación, lo digitado no se pisa."""
+    info = DG_GRADACIONES.get(str(data.get(f"dg_{i}_grad") or ""))
+    if not info:
+        return
+    for sufijo, valor in (("esferas", str(info[1])), ("rev", str(info[2]))):
+        key = f"dg_{i}_{sufijo}"
+        marca = f"{key}_lastsync"
+        anterior = data.get(marca)
+        if anterior == valor:
+            continue
+        if data.get(key) in (None, "") or data.get(key) == anterior:
+            st.session_state[f"{key}_{assay_id}"] = valor
+            data[key] = valor
+        data[marca] = valor
+
+
 def _dg_calculo(data):
     pruebas = []
     for i, *_cols in DG_PRUEBAS:
@@ -14206,8 +14224,11 @@ def _dg_calculo(data):
         info = DG_GRADACIONES.get(grad)
         p1, p2 = to_float(data.get(f"dg_{i}_p1")), to_float(data.get(f"dg_{i}_p2"))
         completa = bool(p1) and p2 is not None
-        pruebas.append({"n": i, "grad": grad if info else "", "norma": info[0] if info else None, "esferas": info[1] if info else None,
-                        "rev": info[2] if info else None, "p1": p1, "p2": p2, "perdida": p1 - p2 if completa else None,
+        # lo digitado manda; si la casilla está vacía, lo que pide la norma para la gradación
+        esferas = str(data.get(f"dg_{i}_esferas") or "").strip() or (str(info[1]) if info else None)
+        rev = str(data.get(f"dg_{i}_rev") or "").strip() or (str(info[2]) if info else None)
+        pruebas.append({"n": i, "grad": grad if info else "", "norma": info[0] if info else None, "esferas": esferas,
+                        "rev": rev, "p1": p1, "p2": p2, "perdida": p1 - p2 if completa else None,
                         "pct": (p1 - p2) / p1 * 100 if completa else None})
     hechas = [p for p in pruebas if p["pct"] is not None]
     grads = {p["grad"] for p in hechas}
@@ -14243,7 +14264,8 @@ def render_desgaste_angeles_form(data, assay_id):
 
     with st.container(border=True):
         st.markdown(card_header_html("autorenew", "Pruebas de Desgaste"), unsafe_allow_html=True)
-        st.caption("Escoge la gradación de cada prueba: las esferas, las revoluciones y la norma salen solas. Deja vacías las pruebas que no se hagan.")
+        st.caption("Al escoger la gradación de cada prueba, las esferas y las revoluciones se llenan con lo que pide la norma; puedes "
+                   "cambiarlas a mano. Deja vacías las pruebas que no se hagan.")
         for col, texto in zip(_fila(""), ("N1", "N2", "N3")):
             col.markdown(f'<div class="cell-muted" style="text-align:center;font-weight:700;">{texto}</div>', unsafe_allow_html=True)
         opciones = [""] + list(DG_GRADACIONES)
@@ -14252,10 +14274,15 @@ def render_desgaste_angeles_form(data, assay_id):
             actual = str(data.get(key) or "")
             data[key] = col.selectbox(f"Gradación usada, prueba N{i}", opciones, index=opciones.index(actual) if actual in opciones else 0,
                                       format_func=lambda g: g or "—", key=f"{key}_{assay_id}", label_visibility="collapsed")
-        pruebas = _dg_calculo(data)["pruebas"]
-        for etiqueta, campo in (("No. de esferas", "esferas"), ("No. de revoluciones", "rev")):
-            for p, col in zip(pruebas, _fila(etiqueta)):
-                _calculado(col, p[campo])
+        for i, *_c in DG_PRUEBAS:
+            _dg_completar_carga(data, assay_id, i)
+        for etiqueta, sufijo, nombre in (("No. de esferas", "esferas", "No. de esferas"), ("No. de revoluciones", "rev", "No. de revoluciones")):
+            for (i, *_c), col in zip(DG_PRUEBAS, _fila(etiqueta)):
+                key = f"dg_{i}_{sufijo}"
+                wkey = f"{key}_{assay_id}"
+                if wkey not in st.session_state:   # no se pasa value= porque el autocompletado escribe en session_state
+                    st.session_state[wkey] = str(data.get(key) or "")
+                data[key] = col.text_input(f"{nombre}, prueba N{i}", key=wkey, label_visibility="collapsed", placeholder="0")
         for etiqueta, sufijo in (("P1: masa seca antes del ensayo (g)", "p1"), ("P2: masa seca después, lavada sobre No. 12 (g)", "p2")):
             for (i, *_c), col in zip(DG_PRUEBAS, _fila(etiqueta)):
                 key = f"dg_{i}_{sufijo}"
@@ -14307,8 +14334,8 @@ def generar_excel_desgaste_angeles(codigo, perf_codigo, muestra, project, data, 
     c["D13"] = descripcion_para_informe(muestra)
     for p, (_i, col_esferas, col_medio, col_masas) in zip(_dg_calculo(data)["pruebas"], DG_PRUEBAS):
         # esferas, revoluciones y gradación van como texto: la columna I trae formato de dos decimales y saldría «12,00»
-        c[f"{col_esferas}20"] = str(p["esferas"]) if p["esferas"] else None
-        c[f"{col_medio}21"] = str(p["rev"]) if p["rev"] else None
+        c[f"{col_esferas}20"] = p["esferas"]
+        c[f"{col_medio}21"] = p["rev"]
         c[f"{col_medio}22"] = p["grad"] or None
         c[f"{col_masas}23"] = p["p1"]
         c[f"{col_masas}24"] = p["p2"]
@@ -15454,8 +15481,10 @@ def _valores_alertas(tipo, data, muestra):
         return [{"lecturas": [(x["t"], x["kn"]) for x in r["lecturas"] if x["kn"] is not None], "humedad": r["humedad"],
                  "unitario": r["unitario"], "indice": r["indice"], "fuera": r["fuera"]}]
     if tipo == "desgaste-angeles":
-        return [{"pruebas": [(p["n"], p["grad"], p["p1"], p["p2"], p["pct"]) for p in _dg_calculo(data)["pruebas"]],
-                 "gradaciones": {g: (v[0], v[3], v[4]) for g, v in DG_GRADACIONES.items()}}]
+        pruebas = _dg_calculo(data)["pruebas"]
+        return [{"pruebas": [(p["n"], p["grad"], p["p1"], p["p2"], p["pct"]) for p in pruebas],
+                 "carga": [(p["n"], p["grad"], to_float(p["esferas"]), to_float(p["rev"])) for p in pruebas],
+                 "gradaciones": {g: (v[0], v[3], v[4], v[1], v[2]) for g, v in DG_GRADACIONES.items()}}]
     if tipo == "caras-fracturadas":
         r = _cf_calculo(data)
         return [{"filas": [(f["ret"], f["una"], f["dos"]) for f in r["filas"]], "pct_una": r["pct_una"], "pct_dos": r["pct_dos"]}]

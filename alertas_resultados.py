@@ -643,6 +643,14 @@ def _desgaste_angeles(v, material, ctx):
             out.append(_a("alto", f"Prueba N{n}: la masa después del ensayo ({_f(p2, 1)} g) es mayor que la inicial ({_f(p1, 1)} g).", "fisica"))
         elif _num(pct):
             por_grad.setdefault(grad, []).append(pct)
+    for n, grad, esferas, rev in v.get("carga") or []:
+        info = (v.get("gradaciones") or {}).get(grad)
+        if not info:
+            continue
+        for valor, pedido, nombre in ((esferas, info[3], "esferas"), (rev, info[4], "revoluciones")):
+            if _num(valor) and valor != pedido:
+                out.append(_a("revisar", f"Prueba N{n}: se digitaron {_f(valor, 0)} {nombre} y la gradación {grad} pide {pedido} ({info[0]}).",
+                              "inv_e218"))
     for grad, pcts in por_grad.items():
         info = (v.get("gradaciones") or {}).get(grad)
         if info and info[0] == "INV E-218-13" and len(pcts) > 1:

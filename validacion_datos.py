@@ -23,6 +23,8 @@ RANGOS = [
     (r"^cbrc_\d+_golpes$", 5, 75, True, "golpes por capa del CBR (lo normal: 10, 25 y 56)"),
     (r"^proc_\d+_golpes$", 10, 75, True, "golpes por capa del Proctor (lo normal: 25 o 56)"),
     (r"_capas$", 1, 10, True, "número de capas (lo normal: 3 o 5)"),
+    (r"^dg_\d_esferas$", 1, 15, True, "número de esferas (según la gradación: 6, 8, 11 o 12)"),
+    (r"^dg_\d_rev$", 100, 2000, True, "número de revoluciones (lo normal: 500 o 1000)"),
     (r"^mo_temp$", 200, 1100, False, "temperatura de ignición (°C)"),
     (r"(temp_secado|temp_horno)$", 30, 130, False, "temperatura de secado del horno (°C)"),
     (r"(_temp|_temperatura|_temp_ini|_temp_fin|_temp_inicial|_temp_final|_temp_agua)$", 5, 45, False, "temperatura del ensayo (°C)"),
