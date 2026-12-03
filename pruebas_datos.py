@@ -290,7 +290,7 @@ def _caras_fracturadas():
 
 def _expansion_lambe():
     d = {"lam_metodo": "humedo-100", "lam_diametro": "7.00", "lam_altura": "2.00", "lam_masa_anillo": "85.00",
-         "lam_masa_inicial": "223.50", "lam_masa_final": "231.20"}
+         "lam_masa_inicial": "223.50"}
     d.update(_humedad("lam_hum_", 12.0, 40.0, 25.0, horas=(14, 15, 16), recipiente="L-4", rec_key="masa_rec"))
     for t, kn in ((0, 0.0), (1, 0.08), (3, 0.17), (6, 0.25), (12, 0.33), (30, 0.45), (60, 0.52), (90, 0.56), (120, 0.58)):
         d[f"lam_carga_{t}"] = _n(kn, 3)

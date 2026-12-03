@@ -13937,7 +13937,7 @@ LAM_METODOS = [
 LAM_METODO_TEXTO = {clave: texto for clave, texto, _celda, _curva in LAM_METODOS}
 LAM_TIEMPOS = (0, 1, 3, 6, 12, 30, 60, 90, 120)   # minutos; filas 36 a 44 del informe
 LAM_CAMPOS_ANILLO = [("lam_diametro", "Diámetro del anillo (cm)"), ("lam_altura", "Altura del anillo (cm)"), ("lam_masa_anillo", "Masa del anillo (g)")]
-LAM_CAMPOS_MUESTRA = [("lam_masa_inicial", "Masa del anillo + muestra inicial (g)"), ("lam_masa_final", "Masa del anillo + muestra final (g)")]
+LAM_CAMPOS_MUESTRA = [("lam_masa_inicial", "Masa del anillo + muestra inicial (g)")]
 EQUIPO_EXPANSION_LAMBE = ["Balanza GDA-E-011", "Balanza GDA-E-010", "Horno GDA-E-007", "Horno GDA-E-404", "Martillo de compactación GDA-E-387",
                           "Tamiz No. 10 GDA-E-057", "Pie de rey GDA-E-110", "Celda de carga GDA-E-022", "Cámara de Lambe GDA-E-388",
                           "Deformímetro GDA-E-014"]   # los de la bitácora GDA-FL-026
