@@ -611,6 +611,21 @@ def _alargamiento_aplanamiento(v, material, ctx):
     return out
 
 
+def _expansion_lambe(v, material, ctx):
+    """Chequeos físicos: la carga no baja con el tiempo (la muestra se hincha contra la celda) y el índice cae dentro de la carta."""
+    out = []
+    lecturas = v.get("lecturas") or []
+    for (t0, c0), (t1, c1) in zip(lecturas, lecturas[1:]):
+        if c1 < c0 - 1e-9:
+            out.append(_a("revisar", f"La carga baja entre los {t0} min ({_f(c0, 3)} kN) y los {t1} min ({_f(c1, 3)} kN). Revisa las lecturas.",
+                          "fisica"))
+            break
+    if v.get("fuera"):
+        out.append(_a("alto", f"El índice de expansión ({_f(v.get('indice'), 3)} MPa) queda {v['fuera']} de la curva de la carta: no se puede "
+                              "leer el CVP. Revisa las lecturas, el diámetro del anillo y el método de compactación.", "fisica"))
+    return out
+
+
 def _caras_fracturadas(v, material, ctx):
     """Chequeos físicos: en cada tamiz, la masa con dos o más caras no puede pasar de la de una o más caras, ni esta de la masa retenida; los
     porcentajes totales están entre 0 y 100 %."""
@@ -631,6 +646,7 @@ def _caras_fracturadas(v, material, ctx):
 
 _REGLAS = {
     "caras-fracturadas": _caras_fracturadas,
+    "expansion-lambe": _expansion_lambe,
     "alargamiento-aplanamiento": _alargamiento_aplanamiento,
     "humedad": _humedad, "limites": _limites, "granulometria": _granulometria, "pasa200": _granulometria,
     "proctor": _proctor, "cbr": _cbr, "corte-directo": _corte_directo, "masa-unitaria": _masa_unitaria,

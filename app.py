@@ -159,6 +159,7 @@ TEMPLATE_SOLIDEZ_SULFATOS = os.path.join(BASE_DIR, "templates", "GDA-FLC-033_sol
 TEMPLATE_TERRONES_ARCILLA = os.path.join(BASE_DIR, "templates", "GDA-FLC-034_terrones_arcilla.xlsx")
 TEMPLATE_ALARGAMIENTO_APLANAMIENTO = os.path.join(BASE_DIR, "templates", "GDA-FLC-026_alargamiento_aplanamiento.xlsx")
 TEMPLATE_CARAS_FRACTURADAS = os.path.join(BASE_DIR, "templates", "GDA-FLC-032_caras_fracturadas.xlsx")
+TEMPLATE_EXPANSION_LAMBE = os.path.join(BASE_DIR, "templates", "GDA-FLC-024_expansion_lambe.xlsx")
 TEMPLATE_VERIFICACION_BALANZAS = os.path.join(BASE_DIR, "templates", "GDA-FL-029_verificacion_balanzas.xlsx")
 
 ROLE_LABELS = {"jefe": "Jefe de Laboratorio", "laboratorista": "Laboratorista", "ingeniero": "Director Técnico"}
@@ -1097,7 +1098,7 @@ SIEVES = [
     ("s_60", "No. 60", "0.25", "E32"), ("s_100", "No. 100", "0.149", "E33"), ("s_200", "No. 200", "0.075", "E34"),
 ]
 
-ASSAY_LABELS = {"granulometria": "Granulometría", "humedad": "Contenido de humedad", "masa-unitaria": "Peso unitario", "limites": "Límites de Atterberg", "pasa200": "Pasa 200", "cbr": "CBR", "corte-directo": "Corte Directo", "gravedad-especifica": "Gravedad específica", "proctor": "Proctor", "materia-organica": "Materia orgánica", "limite-contraccion": "Límite de contracción", "consolidacion": "Consolidación", "compresion-inconfinada": "Compresión inconfinada", "compresion-roca": "Compresión en roca", "carga-puntual": "Carga puntual", "solidez-sulfatos": "Solidez en sulfatos", "terrones-arcilla": "Terrones de arcilla", "alargamiento-aplanamiento": "Alargamiento y aplanamiento", "caras-fracturadas": "Caras fracturadas"}
+ASSAY_LABELS = {"granulometria": "Granulometría", "humedad": "Contenido de humedad", "masa-unitaria": "Peso unitario", "limites": "Límites de Atterberg", "pasa200": "Pasa 200", "cbr": "CBR", "corte-directo": "Corte Directo", "gravedad-especifica": "Gravedad específica", "proctor": "Proctor", "materia-organica": "Materia orgánica", "limite-contraccion": "Límite de contracción", "consolidacion": "Consolidación", "compresion-inconfinada": "Compresión inconfinada", "compresion-roca": "Compresión en roca", "carga-puntual": "Carga puntual", "solidez-sulfatos": "Solidez en sulfatos", "terrones-arcilla": "Terrones de arcilla", "alargamiento-aplanamiento": "Alargamiento y aplanamiento", "caras-fracturadas": "Caras fracturadas", "expansion-lambe": "Expansión Lambe"}
 # Título oficial de cada ensayo, tal como está en el encabezado de su plantilla de Excel (los mismos nombres y normas), para mostrarlo en la
 # pantalla del ensayo y que no diga solo "CBR". Los ensayos que cambian de título según lo que se elige adentro (método, norma, tipo de gravedad
 # específica) se resuelven en titulo_oficial_ensayo.
@@ -1121,6 +1122,7 @@ TITULOS_ENSAYO = {
     "terrones-arcilla": "DETERMINACIÓN DE TERRONES DE ARCILLA Y PARTÍCULAS DELEZNABLES EN LOS AGREGADOS INV E – 211 – 13",
     "alargamiento-aplanamiento": "ÍNDICES DE APLANAMIENTO Y DE ALARGAMIENTO DE LOS AGREGADOS PARA CARRETERAS INV E – 230 – 13",
     "caras-fracturadas": "PORCENTAJE DE PARTÍCULAS FRACTURADAS EN UN AGREGADO GRUESO INV E – 227 – 13",
+    "expansion-lambe": "DETERMINACIÓN DEL POTENCIAL DE CAMBIO VOLUMÉTRICO DE UN SUELO EMPLEANDO EL APARATO DE LAMBE INV E – 120 – 13",
 }
 _TITULO_GESP = {
     "fino": "DENSIDAD, DENSIDAD RELATIVA (GRAVEDAD ESPECÍFICA) Y ABSORCIÓN DEL AGREGADO FINO INV E – 222 – 13",
@@ -1169,6 +1171,7 @@ NORMAS_ENSAYO = {
     "terrones-arcilla": ["INV E-211-13"],
     "alargamiento-aplanamiento": ["INV E-230-13"],
     "caras-fracturadas": ["INV E-227-13", "ASTM D5821"],
+    "expansion-lambe": ["INV E-120-13"],
 }
 STATUS_LABELS = {"sin-iniciar": "Sin iniciar", "en-proceso": "En ejecución", "finalizado": "Finalizado", "no-realizado": "No realizado"}
 STATUS_BADGE = {"sin-iniciar": "badge-danger", "en-proceso": "badge-warning", "finalizado": "badge-success", "no-realizado": "badge-muted"}
@@ -1892,6 +1895,7 @@ SUPPORTED_ASSAY_MAP = {
     "Terrones de arcilla": "terrones-arcilla",
     "Alargamiento y aplanamiento": "alargamiento-aplanamiento",
     "Caras fracturadas": "caras-fracturadas",
+    "Expansión Lambe": "expansion-lambe",
 }
 
 
@@ -10425,6 +10429,10 @@ CAMPOS_REQUERIDOS_POR_TIPO = {
     "limites": CAMPOS_REQUERIDOS_LIMITES,
     "masa-unitaria": CAMPOS_REQUERIDOS_MASA_UNITARIA,
     "cbr": CAMPOS_REQUERIDOS_CBR,
+    "expansion-lambe": [
+        ("lam_metodo", "Método de compactación"), ("lam_diametro", "Diámetro del anillo (cm)"), ("lam_altura", "Altura del anillo (cm)"),
+        ("lam_masa_anillo", "Masa del anillo (g)"), ("lam_masa_inicial", "Masa del anillo + muestra inicial (g)"),
+    ],
 }
 
 
@@ -10443,6 +10451,8 @@ def campos_faltantes(tipo, data):
         elif data.get("lim_np"):
             campos = [c for c in campos if not c[0].startswith("lim_lp_")]
     faltan = [(key, label) for key, label in campos if not str(data.get(key, "")).strip()]
+    if tipo == "expansion-lambe" and not any(str(data.get(f"lam_carga_{t}", "")).strip() for t in (0, 1, 3, 6, 12, 30, 60, 90, 120)):
+        faltan.append(("lam_carga_120", "Lecturas de la celda de carga (al menos una)"))
     if tipo == "materia-organica" and not data.get("mo_equipos"):   # sin equipo escogido no se puede enviar a revisión
         faltan.append(("mo_equipos", "Equipos utilizados (escoge al menos uno)"))
     return faltan
@@ -13906,6 +13916,261 @@ def generar_excel_caras_fracturadas(codigo, perf_codigo, muestra, project, data,
     })
 
 
+# ════════════════════════════════════════════════════════════════════
+# EXPANSIÓN LAMBE — potencial de cambio volumétrico de un suelo con el aparato de Lambe (INV E-120-13), bitácora GDA-FL-026, informe
+# GDA-FLC-024. Índice de hinchamiento = máxima lectura de la celda de carga / área del anillo (N/mm² = MPa). El cambio de volumen potencial
+# (CVP) se lee en la carta del propio formato: curva «Límite plástico» para ese método y curva «Seco o húmedo» para los otros dos.
+# La plantilla calcula el CVP interpolando en la tabla auxiliar R21:S38, que viene vacía: al descargar se escriben ahí los dos puntos de la
+# curva que encierran el índice, así sus fórmulas (CVP, grado de expansión y punto de la gráfica) dan el mismo resultado que la app.
+# ════════════════════════════════════════════════════════════════════
+# (clave, texto en la app, celda de la plantilla con el texto exacto de su lista desplegable, curva de la carta)
+LAM_METODOS = [
+    ("limite-plastico", "Límite plástico — 1 capa, 5 golpes", "R7", "lp"),
+    ("humedo-100", "Húmedo 100 % — 3 capas, 4-4-4 golpes", "R8", "sh"),
+    ("seco-50", "Seco 50 % — 3 capas, 7-7-8 golpes", "R9", "sh"),
+]
+LAM_METODO_TEXTO = {clave: texto for clave, texto, _celda, _curva in LAM_METODOS}
+LAM_TIEMPOS = (0, 1, 3, 6, 12, 30, 60, 90, 120)   # minutos; filas 36 a 44 del informe
+LAM_CAMPOS_ANILLO = [("lam_diametro", "Diámetro del anillo (cm)"), ("lam_altura", "Altura del anillo (cm)"), ("lam_masa_anillo", "Masa del anillo (g)")]
+LAM_CAMPOS_MUESTRA = [("lam_masa_inicial", "Masa del anillo + muestra inicial (g)"), ("lam_masa_final", "Masa del anillo + muestra final (g)")]
+EQUIPO_EXPANSION_LAMBE = ["Balanza GDA-E-011", "Balanza GDA-E-010", "Horno GDA-E-007", "Horno GDA-E-404", "Martillo de compactación GDA-E-387",
+                          "Tamiz No. 10 GDA-E-057", "Pie de rey GDA-E-110", "Celda de carga GDA-E-022", "Cámara de Lambe GDA-E-388",
+                          "Deformímetro GDA-E-014"]   # los de la bitácora GDA-FL-026
+LAM_GRADOS = ((2, "NO CRÍTICO"), (4, "MARGINAL"), (6, "CRÍTICO"), (10, "MUY CRÍTICO"))   # los mismos cortes de la celda L35
+
+
+@st.cache_data(show_spinner=False)
+def _lam_curvas():
+    """Las dos curvas de la carta, tal como vienen en la plantilla: {"sh": [(CVP, MPa)], "lp": [(CVP, MPa)]}."""
+    ws = load_workbook(TEMPLATE_EXPANSION_LAMBE, data_only=True, read_only=True)["FORMATO"]
+    valores = {(c.row, c.column_letter): c.value for fila in ws.iter_rows(min_row=20, max_row=40, min_col=30, max_col=36)
+               for c in fila if getattr(c, "value", None) is not None}
+    curvas = {}
+    for nombre, col_x, col_y, ultima in (("sh", "AD", "AE", 40), ("lp", "AG", "AJ", 32)):
+        curvas[nombre] = [(float(valores[(f, col_x)]), float(valores[(f, col_y)])) for f in range(20, ultima + 1)
+                          if isinstance(valores.get((f, col_x)), (int, float)) and isinstance(valores.get((f, col_y)), (int, float))]
+    return curvas
+
+
+def _lam_tramo(curva, indice):
+    """Los dos puntos (CVP, MPa) de la curva que encierran el índice; None si el índice queda por fuera de ella."""
+    if indice is None or not curva or not curva[0][1] <= indice <= curva[-1][1]:
+        return None
+    for abajo, arriba in zip(curva, curva[1:]):
+        if abajo[1] <= indice < arriba[1]:
+            return abajo, arriba
+    return curva[-2], curva[-1]   # justo el último punto de la curva
+
+
+def _lam_calculo(data):
+    d_cm, h_cm = to_float(data.get("lam_diametro")), to_float(data.get("lam_altura"))
+    anillo, inicial = to_float(data.get("lam_masa_anillo")), to_float(data.get("lam_masa_inicial"))
+    area = math.pi * (d_cm * 10 / 2) ** 2 if d_cm else None                       # mm²
+    volumen = area * h_cm * 10 / 1000 if (area and h_cm) else None                 # cm³
+    masa = inicial - anillo if None not in (inicial, anillo) else None
+    seco = next((v for v in (to_float(data.get(f"lam_hum_seco_{h}")) for h in (16, 15, 14)) if v is not None), None)
+    humedo, rec = to_float(data.get("lam_hum_humedo")), to_float(data.get("lam_hum_masa_rec"))
+    humedad = (humedo - seco) / (seco - rec) * 100 if None not in (humedo, seco, rec) and seco != rec else None
+    lecturas = []
+    for t in LAM_TIEMPOS:
+        kn = to_float(data.get(f"lam_carga_{t}"))
+        n = kn * 1000 if kn is not None else None
+        lecturas.append({"t": t, "kn": kn, "n": n, "mpa": n / area if (n is not None and area) else None})
+    indices = [x["mpa"] for x in lecturas if x["mpa"] is not None]
+    indice = max(indices) if indices else None
+    metodo = next((m for m in LAM_METODOS if m[0] == data.get("lam_metodo")), None)
+    curva = metodo[3] if metodo else None
+    tramo = _lam_tramo(_lam_curvas()[curva], indice) if curva else None
+    cvp = fuera = grado = None
+    if tramo:
+        (x0, y0), (x1, y1) = tramo
+        cvp = x0 + (indice - y0) * (x1 - x0) / (y1 - y0)
+        grado = next((texto for tope, texto in LAM_GRADOS if cvp <= tope + 1e-9), None)
+    elif curva and indice is not None:
+        fuera = "por encima" if indice > _lam_curvas()[curva][-1][1] else "por debajo"
+    return {"area": area, "volumen": volumen, "masa": masa, "unitario": masa / volumen if (masa is not None and volumen) else None,
+            "humedad": humedad, "lecturas": lecturas, "indice": indice, "curva": curva, "tramo": tramo, "cvp": cvp, "fuera": fuera, "grado": grado}
+
+
+def resultados_expansion_lambe(data):
+    r = _lam_calculo(data)
+    filas = []
+    for etiqueta, valor, dec in (("Área de la muestra (mm²)", r["area"], 1), ("Volumen (cm³)", r["volumen"], 2), ("Masa de la muestra (g)", r["masa"], 2),
+                                 ("Peso unitario total (g/cm³)", r["unitario"], 3), ("Humedad de compactación (%)", r["humedad"], 2),
+                                 ("Índice de expansión (MPa)", r["indice"], 3)):
+        if valor is not None:
+            filas.append((etiqueta, fmt_num(valor, dec)))
+    if r["cvp"] is not None:
+        filas += [("Cambio volumétrico potencial, CVP", fmt_num(r["cvp"], 2)), ("Grado de expansión", r["grado"] or "—")]
+    elif r["fuera"]:
+        filas.append(("Cambio volumétrico potencial, CVP", f"Fuera de rango (el índice queda {r['fuera']} de la curva)"))
+    elif r["indice"] is not None:
+        filas.append(("Cambio volumétrico potencial, CVP", "Escoge el método de compactación"))
+    return filas
+
+
+def grafica_expansion_lambe(data):
+    """La carta del formato: índice de hinchamiento contra cambio de volumen potencial, con el punto de la muestra."""
+    import altair as alt
+    r = _lam_calculo(data)
+    curvas = _lam_curvas()
+    x_titulo, y_titulo = "Cambio de volumen potencial (PVC)", "Índice de hinchamiento (MPa)"
+    x = alt.X("x:Q", title=x_titulo, scale=alt.Scale(domain=[0, 9]), axis=alt.Axis(values=list(range(10))))
+    y = alt.Y("y:Q", title=y_titulo, scale=alt.Scale(domain=[0, 0.4]), axis=alt.Axis(values=[0, 0.1, 0.2, 0.3, 0.4], format=".1f"))
+    puntos = [{"x": cx, "y": cy, "Curva": nombre} for clave, nombre in (("sh", "Seco o húmedo"), ("lp", "Límite plástico")) for cx, cy in curvas[clave]]
+    elegida = {"sh": "Seco o húmedo", "lp": "Límite plástico"}.get(r["curva"])
+    capas = [alt.Chart(alt.Data(values=puntos)).mark_line(clip=True).encode(
+        x=x, y=y, color=alt.Color("Curva:N", title=None, legend=alt.Legend(orient="top"),
+                                  scale=alt.Scale(domain=["Seco o húmedo", "Límite plástico"], range=["#111111", "#d62728"])),
+        strokeWidth=alt.condition(alt.datum.Curva == (elegida or ""), alt.value(3.5), alt.value(1.6)), order="x:Q")]
+    capas.append(alt.Chart(alt.Data(values=[{"x": v} for v in (2, 4, 6)])).mark_rule(color="#7f7f7f", strokeDash=[5, 4]).encode(x=x))
+    zonas = [{"x": cx, "y": 0.385, "t": t} for cx, t in ((1, "No crítico"), (3, "Marginal"), (5, "Crítico"), (7.5, "Muy crítico"))]
+    capas.append(alt.Chart(alt.Data(values=zonas)).mark_text(color="#555555", fontSize=11).encode(x=x, y=y, text="t:N"))
+    if r["cvp"] is not None:
+        guia = [{"x": 0, "y": r["indice"]}, {"x": r["cvp"], "y": r["indice"]}, {"x": r["cvp"], "y": 0}]
+        capas.append(alt.Chart(alt.Data(values=[dict(p, o=i) for i, p in enumerate(guia)])).mark_line(color=PRIMARY, strokeDash=[3, 3]).encode(
+            x=x, y=y, order="o:Q"))
+        capas.append(alt.Chart(alt.Data(values=[{"x": round(r["cvp"], 2), "y": round(r["indice"], 4)}])).mark_point(
+            shape="diamond", size=190, filled=True, color=PRIMARY, opacity=1).encode(x=x, y=y, tooltip=["x:Q", "y:Q"]))
+    st.markdown("**Índice de hinchamiento vs. cambio de volumen potencial**")
+    st.altair_chart(alt.layer(*capas).properties(height=320), use_container_width=True)
+
+
+def render_expansion_lambe_form(data, assay_id):
+    render_norma_selector("expansion-lambe", data, "lam")
+    render_equipo(data, "lam", EQUIPO_EXPANSION_LAMBE)
+
+    def _campo(key, label, placeholder="0.00"):
+        row = st.columns([2.2, 1])
+        row[0].markdown(f'<div style="padding-top:8px;">{label}</div>', unsafe_allow_html=True)
+        data[key] = row[1].text_input(label, value=data.get(key, ""), key=f"{key}_{assay_id}", label_visibility="collapsed",
+                                      placeholder=placeholder)
+
+    with st.container(border=True):
+        st.markdown(card_header_html("construction", "Método de Compactación"), unsafe_allow_html=True)
+        claves = [""] + [m[0] for m in LAM_METODOS]
+        actual = data.get("lam_metodo", "")
+        data["lam_metodo"] = st.selectbox("Método de compactación", claves, index=claves.index(actual) if actual in claves else 0,
+                                          format_func=lambda c: LAM_METODO_TEXTO.get(c, "— elegir —"), key=f"lam_metodo_{assay_id}",
+                                          label_visibility="collapsed")
+    with st.container(border=True):
+        st.markdown(card_header_html("straighten", "Datos del Anillo"), unsafe_allow_html=True)
+        for key, label in LAM_CAMPOS_ANILLO:
+            _campo(key, label)
+    with st.container(border=True):
+        st.markdown(card_header_html("scale", "Datos de la Muestra"), unsafe_allow_html=True)
+        for key, label in LAM_CAMPOS_MUESTRA:
+            _campo(key, label)
+    with st.container(border=True):
+        st.markdown(card_header_html("water_drop", "Humedad de Compactación"), unsafe_allow_html=True)
+        _campo("lam_hum_recipiente", "Recipiente No.", placeholder="A-12")
+        _campo("lam_hum_humedo", "Masa suelo húmedo + recipiente (g)")
+        _campo("lam_hum_seco_14", "Masa suelo seco + recipiente (g) (14 hrs)")
+        copiar_primera_pesada(data, assay_id, [f"lam_hum_seco_{h}" for h in (14, 15, 16)])
+        for h in (15, 16):
+            key = f"lam_hum_seco_{h}"
+            wkey = f"{key}_{assay_id}"
+            if wkey not in st.session_state:
+                st.session_state[wkey] = data.get(key, "")
+            row = st.columns([2.2, 1])
+            etiqueta = f"Masa suelo seco + recipiente (g) ({h} hrs)"
+            row[0].markdown(f'<div style="padding-top:8px;">{etiqueta}</div>', unsafe_allow_html=True)
+            data[key] = row[1].text_input(etiqueta, key=wkey, label_visibility="collapsed", placeholder="0.00")
+        _campo("lam_hum_masa_rec", "Masa del recipiente (g)")
+    with st.container(border=True):
+        st.markdown(card_header_html("speed", "Lecturas de la Celda de Carga"), unsafe_allow_html=True)
+        st.caption("Se digita la carga en kN, como en la bitácora. Los N y el índice (MPa) se calculan solos; el informe lleva los N.")
+        anchos = [0.9, 1.4, 1, 1]
+        head = st.columns(anchos)
+        for col, texto in zip(head, ("Tiempo (min)", "Carga (kN)", "Carga (N)", "Índice (MPa)")):
+            col.markdown(f'<div class="cell-muted" style="text-align:center;font-weight:700;">{texto}</div>', unsafe_allow_html=True)
+        for i, t in enumerate(LAM_TIEMPOS):
+            row = st.columns(anchos, vertical_alignment="center")
+            row[0].markdown(f'<div style="font-family:JetBrains Mono,monospace;text-align:center;">{t}</div>', unsafe_allow_html=True)
+            key = f"lam_carga_{t}"
+            data[key] = row[1].text_input(f"Carga a los {t} min (kN)", value=data.get(key, ""), key=f"{key}_{assay_id}",
+                                          label_visibility="collapsed", placeholder="0.000")
+            x = _lam_calculo(data)["lecturas"][i]
+            for col, valor, dec in ((row[2], x["n"], 1), (row[3], x["mpa"], 3)):
+                col.markdown(f'<div style="text-align:center;font-weight:700;color:{PRIMARY};">{fmt_num(valor, dec) if valor is not None else "—"}</div>',
+                             unsafe_allow_html=True)
+    with resultados_desplegable("Resultados: índice de expansión, CVP y gráfica"):
+        filas = resultados_expansion_lambe(data)
+        if filas:
+            st.markdown(param_table_html(filas, header_left="RESULTADO", header_right="VALOR"), unsafe_allow_html=True)
+        else:
+            st.caption("Se muestran a medida que se digitan los datos de arriba.")
+        grafica_expansion_lambe(data)
+
+
+def _lam_sin_vinculo_ajeno(xlsx_bytes, parte):
+    """La plantilla trae un resto de «consolidar datos» que apunta a un libro de otro proyecto (otro cliente). No se usa y, además, al juntar
+    varias muestras en un paquete la copia de la hoja quedaba con ese vínculo roto y Excel no abría el archivo: se quita de la descarga."""
+    rels = parte.replace("worksheets/", "worksheets/_rels/") + ".rels"
+    salida = BytesIO()
+    with zipfile.ZipFile(BytesIO(xlsx_bytes)) as zin, zipfile.ZipFile(salida, "w", zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            contenido = zin.read(item.filename)
+            if item.filename == parte:
+                contenido = re.sub(rb"<dataConsolidate\b[^>]*/>|<dataConsolidate\b.*?</dataConsolidate>", b"", contenido, flags=re.S)
+            elif item.filename == rels:
+                contenido = re.sub(rb'<Relationship\b(?=[^>]*\bType="[^"]*/externalLinkPath")[^>]*/>', b"", contenido)
+            zout.writestr(item, contenido)
+    return salida.getvalue()
+
+
+@_exportacion_controlada
+def generar_excel_expansion_lambe(codigo, perf_codigo, muestra, project, data, observaciones_ensayo=""):
+    """Informe GDA-FLC-024: encabezado, método de compactación (el texto exacto de su lista desplegable), anillo, humedad, lecturas en N,
+    observaciones y los dos puntos de la curva en la tabla auxiliar R21:S38. Índice, CVP, grado y gráfica los calcula el Excel."""
+    c = {}
+    c["D6"] = project.get("cliente", "") if project else ""
+    c["D7"] = project["nombre"] if project else codigo
+    c["D8"] = project.get("correo_cliente", "") if project else ""
+    c["D9"] = project.get("localizacion", "") if project else ""
+    if project and project.get("muestra_tomada_por"):
+        c["D10"] = project["muestra_tomada_por"]
+    c["M6"] = _fecha_ddmmaaaa(_fecha_recepcion_perf(codigo, perf_codigo, project)) if project else ""
+    c["M7"] = _fecha_ddmmaaaa(fecha_ejecucion_informe(muestra, [data])) if project else ""
+    c["M8"] = _fecha_ddmmaaaa(fecha_emision_hoy()) if project else ""
+    c["N9"] = project.get("numero", "") if project else ""
+    c["O9"] = project.get("anio", "") if project else ""
+    perf = get_perforacion(codigo, perf_codigo)
+    c["D12"] = TIPO_PERFORACION_EXCEL.get(perf["tipo"], "") if perf else ""
+    c["G12"] = perf_para_encabezado(perf_codigo, muestra, perf_codigo)
+    c["J12"] = muestra_para_encabezado(perf_codigo, muestra)
+    c["M12"] = to_float(muestra.get("profundidad_de"))
+    c["O12"] = to_float(muestra.get("profundidad_hasta"))
+    c["D13"] = descripcion_para_informe(muestra)
+
+    plantilla = _plantilla_informe_bytes(TEMPLATE_EXPANSION_LAMBE)
+    metodo = next((m for m in LAM_METODOS if m[0] == data.get("lam_metodo")), None)
+    if metodo:
+        c["D18"] = load_workbook(BytesIO(plantilla), read_only=True)["FORMATO"][metodo[2]].value
+    d_cm, h_cm = to_float(data.get("lam_diametro")), to_float(data.get("lam_altura"))
+    c["D21"] = round(d_cm * 10, 3) if d_cm is not None else None     # el informe va en mm
+    c["D22"] = round(h_cm * 10, 3) if h_cm is not None else None
+    c["D23"] = to_float(data.get("lam_masa_anillo"))
+    c["D24"] = to_float(data.get("lam_masa_inicial"))
+    c["D27"] = data.get("lam_hum_recipiente") or None
+    c["D28"] = to_float(data.get("lam_hum_humedo"))
+    c["D29"] = next((v for v in (to_float(data.get(f"lam_hum_seco_{h}")) for h in (16, 15, 14)) if v is not None), None)
+    c["D30"] = to_float(data.get("lam_hum_masa_rec"))
+    calculo = _lam_calculo(data)
+    for fila, lectura in zip(range(36, 45), calculo["lecturas"]):
+        c[f"C{fila}"] = round(lectura["n"], 3) if lectura["n"] is not None else None
+    if calculo["tramo"]:
+        (x0, y0), (x1, y1) = calculo["tramo"]
+        c["R21"], c["S21"], c["R22"], c["S22"] = y0, x0, y1, x1
+        if calculo["indice"] >= y1:
+            c["S38"] = x1   # en el máximo de la tabla la fórmula toma el último renglón (S38)
+    if (observaciones_ensayo or "").strip():
+        c["D46"] = observaciones_ensayo.strip()
+    parte = _parte_hoja_informe(plantilla, "FORMATO")
+    excel = _lam_sin_vinculo_ajeno(escribir_entradas(plantilla, parte, c), parte)
+    return alinear_a_la_izquierda(excel, parte, ["D46"]) if c.get("D46") else excel
+
+
 # Paquetes por perforación (y descarga desde la tarjeta del ensayo en la muestra) de los ensayos que tienen una sola hoja «FORMATO» por muestra
 # y se definen arriba: Peso unitario Método B (su propia plantilla, GDA-FLC-030), Solidez en sulfatos, Terrones de arcilla y Alargamiento y
 # aplanamiento. Se agregan aquí porque sus generadores recién quedan definidos (nombrarlos antes sería un NameError al cargar el módulo).
@@ -13923,6 +14188,8 @@ _PAQUETES_UNA_HOJA = {
                                   "bitacora": "Alargamiento y aplanamiento"},
     "caras-fracturadas": {"hoja": "FORMATO", "generar": generar_excel_caras_fracturadas, "ext": "xlsx", "mime": _XLSX,
                           "prefijo": "Caras_fracturadas", "etiqueta": "Caras fracturadas", "bitacora": "Caras fracturadas"},
+    "expansion-lambe": {"hoja": "FORMATO", "generar": generar_excel_expansion_lambe, "ext": "xlsx", "mime": _XLSX,
+                        "prefijo": "Expansion_Lambe", "etiqueta": "Expansión Lambe", "bitacora": "Expansión Lambe"},
 }
 EXCEL_LOTE_CONFIG.update(_PAQUETES_UNA_HOJA)
 EXCEL_INDIVIDUAL_CONFIG.update({t: c for t, c in _PAQUETES_UNA_HOJA.items() if t != "masa-unitaria-b"})
@@ -14613,6 +14880,31 @@ def render_read_only_summary(tipo, data, laboratorista="—", muestra_id=None):
             with resultados_desplegable():
                 st.markdown(param_table_html(resultados, header_left="RESULTADO", header_right="VALOR"), unsafe_allow_html=True)
         equipos, norma = data.get("aa_equipos", []), data.get("aa_norma", "—")
+    elif tipo == "expansion-lambe":
+        calculo = _lam_calculo(data)
+        with st.container(border=True):
+            st.markdown(card_header_html("straighten", "Método, Anillo y Muestra"), unsafe_allow_html=True)
+            filas_lam = [("Método de compactación", LAM_METODO_TEXTO.get(data.get("lam_metodo")))]
+            filas_lam += [(label, data.get(key)) for key, label in LAM_CAMPOS_ANILLO + LAM_CAMPOS_MUESTRA]
+            st.markdown(param_table_html(filas_lam), unsafe_allow_html=True)
+        with st.container(border=True):
+            st.markdown(card_header_html("water_drop", "Humedad de Compactación"), unsafe_allow_html=True)
+            st.markdown(param_table_html([("Recipiente No.", data.get("lam_hum_recipiente")), ("Masa húmedo + recipiente (g)", data.get("lam_hum_humedo"))]
+                                         + [(f"Masa seco + recipiente (g) ({h} hrs)", data.get(f"lam_hum_seco_{h}")) for h in (14, 15, 16)]
+                                         + [("Masa del recipiente (g)", data.get("lam_hum_masa_rec"))]), unsafe_allow_html=True)
+        with st.container(border=True):
+            st.markdown(card_header_html("speed", "Lecturas de la Celda de Carga"), unsafe_allow_html=True)
+            st.markdown(param_table_ncol_html(["TIEMPO (min)", "CARGA (kN)", "CARGA (N)", "ÍNDICE (MPa)"],
+                                              [(x["t"], data.get(f"lam_carga_{x['t']}"), fmt_num(x["n"], 1) if x["n"] is not None else None,
+                                                fmt_num(x["mpa"], 3) if x["mpa"] is not None else None) for x in calculo["lecturas"]]),
+                        unsafe_allow_html=True)
+        resultados = resultados_expansion_lambe(data)
+        if resultados:
+            with resultados_desplegable("Resultados: índice de expansión, CVP y gráfica"):
+                st.markdown(param_table_html(resultados, header_left="RESULTADO", header_right="VALOR"), unsafe_allow_html=True)
+                grafica_expansion_lambe(data)
+        equipos, norma = data.get("lam_equipos", []), data.get("lam_norma", "—")
+
     elif tipo == "caras-fracturadas":
         calculo = _cf_calculo(data)
         with st.container(border=True):
@@ -14812,6 +15104,9 @@ def render_resultados_ensayo(tipo, data, muestra):
         resultados_corte_directo(data)
     elif tipo == "materia-organica":
         filas(resultados_materia_organica(data))
+    elif tipo == "expansion-lambe":
+        filas(resultados_expansion_lambe(data))
+        grafica_expansion_lambe(data)
     elif tipo in _RESULTADOS_SIMPLES:
         filas(globals()[_RESULTADOS_SIMPLES[tipo]](data))
     else:
@@ -14985,6 +15280,10 @@ def _valores_alertas(tipo, data, muestra):
         return [{"perdida_grueso": _fila_num(f, "% de pérdida ponderada — grueso"), "perdida_fino": _fila_num(f, "% de pérdida ponderada — fino")}]
     if tipo == "terrones-arcilla":
         return [{"ponderado": _fila_num(resultados_terrones_arcilla(data), "% de pérdida ponderada")}]
+    if tipo == "expansion-lambe":
+        r = _lam_calculo(data)
+        return [{"lecturas": [(x["t"], x["kn"]) for x in r["lecturas"] if x["kn"] is not None], "humedad": r["humedad"],
+                 "unitario": r["unitario"], "indice": r["indice"], "fuera": r["fuera"]}]
     if tipo == "caras-fracturadas":
         r = _cf_calculo(data)
         return [{"filas": [(f["ret"], f["una"], f["dos"]) for f in r["filas"]], "pct_una": r["pct_una"], "pct_dos": r["pct_dos"]}]
@@ -15624,6 +15923,8 @@ def render_assay_form(prueba=False):
             render_alargamiento_aplanamiento_form(data, assay_id)
         elif assay["tipo"] == "caras-fracturadas":
             render_caras_fracturadas_form(data, assay_id)
+        elif assay["tipo"] == "expansion-lambe":
+            render_expansion_lambe_form(data, assay_id)
 
         # Si el suelo no tiene límites, las observaciones traen por defecto la razón (se puede cambiar); no se pisa lo que ya esté escrito.
         obs_inicial = assay.get("observations", "")
@@ -16053,6 +16354,17 @@ def render_assay_form(prueba=False):
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True,
             key="dl_caras_fracturadas")
 
+    if not motivo_no_realizado and not exportacion_en_revision and assay["tipo"] == "expansion-lambe" and muestra:
+        st.markdown("---")
+        st.markdown('<div class="section-title">Exportar</div>', unsafe_allow_html=True)
+        st.download_button(
+            "Descargar Excel (informe GDA-FLC-024 de Expansión Lambe)", icon=":material/download:",
+            on_click=_marcar_emision, args=(codigo, perf_codigo),
+            data=lambda: generar_excel_expansion_lambe(codigo, perf_codigo, muestra, project, data, assay.get("observations", "")),
+            file_name=f"Expansion_Lambe_{muestra['id_unico']}.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True,
+            key="dl_expansion_lambe")
+
     if not motivo_no_realizado and not exportacion_en_revision and assay["tipo"] == "consolidacion" and muestra:
         st.markdown("---")
         st.markdown('<div class="section-title">Exportar</div>', unsafe_allow_html=True)
@@ -16205,6 +16517,7 @@ def _equipos_ejemplo(tipo, data):
         "solidez-sulfatos": {"sulf_equipos": EQUIPO_SOLIDEZ_SULFATOS}, "materia-organica": {"mo_equipos": EQUIPO_MATERIA_ORGANICA[:2]}, "terrones-arcilla": {"ter_equipos": EQUIPO_TERRONES_ARCILLA},
         "alargamiento-aplanamiento": {"aa_equipos": EQUIPO_ALARGAMIENTO_APLANAMIENTO},
         "caras-fracturadas": {"cf_equipos": EQUIPO_CARAS_FRACTURADAS},
+        "expansion-lambe": {"lam_equipos": EQUIPO_EXPANSION_LAMBE},
     }
     return {clave: list(lista[:3]) for clave, lista in por_tipo.get(tipo, {}).items()}
 

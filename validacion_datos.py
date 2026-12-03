@@ -40,7 +40,7 @@ GOLPES_LL = {"Método A": (15 - TOLERANCIA_GOLPES_LL, 35 + TOLERANCIA_GOLPES_LL)
 
 _MASA = re.compile(r"(^|_)(masa|seco|humedo|peso)(_|$)|^s_(\d|p|fondo)|_(ret|una|dos|ini|par)$|_hum_masa_rec$|_recipiente_masa$")
 _DIMENSION = re.compile(r"(^|_)(altura|diametro)(_|$)|^(ci|roca)_[dh]_\d+$")
-_FUERZA = re.compile(r"_pen_\d+$")
+_FUERZA = re.compile(r"_pen_\d+$|^lam_carga_\d+$")
 
 
 def _numero(valor):
@@ -71,7 +71,7 @@ def _triplos():
     for t in ("natural", "contraccion"):
         yield f"lc_{t}_hum_humedo", rf"^lc_{t}_hum_seco$", f"lc_{t}_hum_recipiente"
     yield "mo_masa_crisol_seco", r"^mo_masa_crisol_ignicion$", "mo_masa_crisol"
-    for p in ("ci", "roca", "mu", "cp"):
+    for p in ("ci", "roca", "mu", "cp", "lam"):
         yield f"{p}_hum_humedo", rf"^{p}_hum_seco_\d+$", f"{p}_hum_masa_rec"
     for t in ("ini", "fin"):
         yield f"cons_{t}_humedo", rf"^cons_{t}_seco_\d+$", f"cons_{t}_recipiente_masa"

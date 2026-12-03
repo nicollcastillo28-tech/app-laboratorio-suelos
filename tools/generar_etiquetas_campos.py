@@ -103,6 +103,7 @@ ENSAYOS = [
     ("terrones-arcilla", "Terrones de arcilla", [{}]),
     ("alargamiento-aplanamiento", "Alargamiento y aplanamiento", [{}]),
     ("caras-fracturadas", "Caras fracturadas", [{}]),
+    ("expansion-lambe", "Expansión Lambe", [{}]),
 ]
 TIPOS_CASILLA = {"TextInput", "NumberInput", "Radio", "Selectbox", "Multiselect", "Checkbox", "Toggle", "TextArea", "DateInput", "ButtonGroup",
                  "SelectSlider"}
