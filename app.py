@@ -1340,7 +1340,11 @@ LC_HUMEDAD_FILAS = [("hum_humedo", "Masa suelo húmedo + recipiente (g)"), ("hum
 CONS_CONDICIONES = ["Inalterada", "Compactada", "Remoldada"]
 CONS_TEMP_SECADO = ["60 °C", "110 °C"]
 CONS_METODOS = ["A", "B"]
-CONS_CARGAS = ["0.5", "1.0", "2.0", "4.0", "8.0", "16.0", "32.0"]
+# Cargas del ensayo (kg en el brazo): {número con que se guardan los datos (cons_maq_N, cons_def_N_…): carga}. La de 0,25 kg es la 0 para
+# no cambiar lo ya guardado (la 1 sigue siendo 0,5 kg). Cada muestra lleva solo las que se dejen marcadas.
+CONS_CARGAS = {0: "0.25", 1: "0.5", 2: "1.0", 3: "2.0", 4: "4.0", 5: "8.0", 6: "16.0", 7: "32.0"}
+CONS_DESCARGAS_DEFECTO = [5, 3, 1]   # 8, 2 y 0,5 kg: las que trae la plantilla
+CONS_MAX_DESCARGAS = 3               # la plantilla tiene tres renglones de descarga (46 a 48) y uno sin carga (49)
 # (etiqueta, clave inicial, clave final). En "Masa muestra + anillo" cada columna lleva su valor; en el resto la
 # columna final repite la inicial mientras no se digite otro valor.
 CONS_DATOS_MUESTRA = [
@@ -1364,17 +1368,14 @@ CONS_GS_CAMPOS = [
     ("cons_pic_temp", "Temperatura del ensayo (°C)"),                           # AB22
     ("cons_pct_retenido", "% material retenido en el tamiz No. 4"),            # Z28
 ]
-# Cargas de la hoja "DATOS MAQUINA " de la plantilla: (carga, columna del tiempo en min, columna donde se pega la deformación de la
-# máquina). La plantilla tiene 7 bloques; la hoja "Datos " los lleva en orden a las hojas de 0,5 a 32 kg (las cargas de la bitácora, que
-# van en el brazo: la plantilla las multiplica por 10). Los encabezados de DATOS MAQUINA dicen 0,25 a 16 kg, corridos una casilla, y su
-# bloque "32 kg" (W:Y) no es una entrada: sus columnas son fórmulas que copian el de 16 kg. El tiempo ya viene en la plantilla.
-CONS_MAQ_BLOQUES = [("0,5 kg", "B", "C"), ("1,0 kg", "E", "F"), ("2,0 kg", "H", "I"), ("4,0 kg", "K", "L"), ("8,0 kg", "N", "O"),
-                    ("16 kg", "Q", "R"), ("32 kg", "T", "U")]
+# Por cada carga: (nombre, columna del tiempo en "DATOS MAQUINA ", columna donde va la deformación de la máquina, hoja de la carga, renglón en
+# la hoja "Resultados"). En cada hoja de carga, L29 trae la carga y L38 es la raíz de t90 (√min) del método de Taylor.
+CONS_MAQ_BLOQUES = {0: ("0,25 kg", "B", "C", "0.25 kg", 38), 1: ("0,5 kg", "E", "F", "0,5 kg ", 39), 2: ("1 kg", "H", "I", "1 kg ", 40),
+                    3: ("2 kg", "K", "L", "2,0 kg  ", 41), 4: ("4 kg", "N", "O", "4,0 kg", 42), 5: ("8 kg", "Q", "R", "8,0 kg", 43),
+                    6: ("16 kg", "T", "U", "16,0 kg", 44), 7: ("32 kg", "W", "X", "32,0 kg", 45)}
 # Tiempos (min) de las lecturas de cada carga en la plantilla (hoja "Datos ", columna A; las hojas de carga grafican su raíz).
 CONS_TIEMPOS_MIN = [0, 0.1, 0.25, 0.5, 1, 2, 3, 4, 6, 9, 12, 16, 25, 36, 49, 64, 81, 100, 120, 144, 169, 196, 225, 256, 289, 324, 361,
                     400, 441, 484, 1440]
-# Hoja de la plantilla de cada carga, en el orden de CONS_MAQ_BLOQUES; en cada una, L38 es la raíz de t90 (√min) del método de Taylor.
-CONS_HOJAS_CARGA = ["0.5 kg", "1,0 kg ", "2,0 kg ", "4,0 kg  ", "8,0 kg", "16,0 kg", "32,0 kg"]
 CONS_CONSOLIDOMETROS = ["", "GDA-E-003", "GDA-E-004", "GDA-E-005", "GDA-E-006", "GDA-E-393", "GDA-E-394"]
 EQUIPO_CONSOLIDACION = ["Balanza GDA-E-010", "Balanza GDA-E-011", "Termómetro GDA-E-126", "Horno GDA-E-007", "Horno GDA-E-404"]
 # Calibración de los picnómetros (hoja Resultados de la plantilla): masa del picnómetro lleno de agua
@@ -3624,8 +3625,8 @@ def _etiqueta_familia(clave):
     if m:
         return f"Carga puntual — ensayo {m.group(1)}: masa (g)"
     m = re.fullmatch(r"cons_maq_(\d+)", clave)
-    if m and 1 <= int(m.group(1)) <= len(CONS_MAQ_BLOQUES):
-        return f"Lecturas de la máquina › carga {CONS_MAQ_BLOQUES[int(m.group(1)) - 1][0]}"
+    if m and int(m.group(1)) in CONS_MAQ_BLOQUES:
+        return f"Lecturas de la máquina › carga {CONS_MAQ_BLOQUES[int(m.group(1))][0]}"
     if clave in ("ci_maq", "roca_maq"):
         return "Lecturas de la máquina"
     if clave == "masa_inicial_seca":
@@ -11616,6 +11617,23 @@ def cons_raiz_t90(data, i):
     return raiz_t90_taylor(xy)
 
 
+def cons_cargas_marcadas(data):
+    """Números de las cargas que lleva la muestra (todas mientras no se haya quitado ninguna)."""
+    marcadas = data.get("cons_cargas")
+    return [i for i in CONS_CARGAS if marcadas is None or i in marcadas]
+
+
+def cons_descargas_marcadas(data):
+    """Números de las cargas a las que se descarga, de mayor a menor (8, 2 y 0,5 kg mientras no se cambien)."""
+    marcadas = data.get("cons_descargas")
+    return sorted((i for i in (CONS_DESCARGAS_DEFECTO if marcadas is None else marcadas) if i in CONS_CARGAS), reverse=True)
+
+
+def cons_kg(i):
+    """Carga i como se lee: 0,25 · 0,5 · 1 …"""
+    return fmt_num(float(CONS_CARGAS[i]), 2).replace(".", ",")
+
+
 _CONS_REJILLA = {}
 
 
@@ -11629,7 +11647,7 @@ def _cons_rejilla_tiempos(path):
             contenido = f.read()
         with zipfile.ZipFile(BytesIO(contenido)) as z:
             xml = z.read(partes_hojas(contenido)["DATOS MAQUINA "]).decode("utf-8")
-        columnas = {col_t for _c, col_t, _d in CONS_MAQ_BLOQUES}
+        columnas = {b[1] for b in CONS_MAQ_BLOQUES.values()}
         rejilla = {c: [] for c in columnas}
         for m in re.finditer(r'<c\b\s+r="([A-Z]+)(\d+)"([^>]*?)(?:/>|>(.*?)</c>)', xml, re.S):
             col, fila, atributos, cuerpo = m.group(1), int(m.group(2)), m.group(3), m.group(4)
@@ -11717,7 +11735,8 @@ def resultados_consolidacion(data):
     gs = _cons_gravedad(data)
     if gs is not None:
         filas.append(("Gravedad específica, Gs", fmt_num(gs, 4)))
-    for i, (carga, _col_t, _col_d) in enumerate(CONS_MAQ_BLOQUES, start=1):
+    for i in cons_cargas_marcadas(data):
+        carga = CONS_MAQ_BLOQUES[i][0]
         raiz = cons_raiz_t90(data, i)
         if raiz is not None:
             filas.append((f"√t90 (Taylor), carga {carga}", f"{fmt_num(raiz, 3)} √min (t90 = {fmt_num(raiz ** 2, 2)} min)"))
@@ -11744,6 +11763,23 @@ def resultados_consolidacion(data):
                       ("Hs (cm)", fmt_num(hs, 3)), ("Relación de vacíos inicial, e₀", fmt_num((h - hs) / hs, 3)),
                       ("Saturación inicial (%)", fmt_num((mt - md) / (area * (h - hs)) * 100, 1))]
     return filas
+
+
+def _cons_alternar(skey, i):
+    st.session_state[skey] = sorted(set(st.session_state.get(skey, [])) ^ {i})
+
+
+def _cons_botones(skey, opciones, actuales):
+    """Botones que se prenden y se apagan, uno por carga (como los de equipos: en la tableta responden mejor que las casillas)."""
+    if skey not in st.session_state:
+        st.session_state[skey] = sorted(actuales)
+    elegidas = set(st.session_state[skey])
+    for inicio in range(0, len(opciones), 4):
+        for col, i in zip(st.columns(4), opciones[inicio:inicio + 4]):
+            activo = i in elegidas
+            col.button(f"{cons_kg(i)} kg", key=f"{skey}_{i}", use_container_width=True, type="primary" if activo else "secondary",
+                       icon=":material/check_box:" if activo else ":material/check_box_outline_blank:", on_click=_cons_alternar, args=(skey, i))
+    return sorted(st.session_state[skey])
 
 
 def render_consolidacion_form(data, assay_id):
@@ -11813,37 +11849,55 @@ def render_consolidacion_form(data, assay_id):
         if gs is not None:
             st.caption(f"Gravedad específica corregida a 20 °C: **{fmt_num(gs, 4)}**")
     with st.container(border=True):
+        st.markdown(card_header_html("checklist", "Cargas del Ensayo"), unsafe_allow_html=True)
+        st.caption("Vienen todas marcadas: quita las que esta muestra no lleve. Lo digitado en una carga que quites no se borra.")
+        st.markdown("**Carga**")
+        cargas = _cons_botones(f"cons_sel_cargas_{assay_id}", list(CONS_CARGAS), cons_cargas_marcadas(data))
+        if cargas != list(CONS_CARGAS) or "cons_cargas" in data:   # solo se guarda si se cambió: abrir el ensayo no cuenta como digitar
+            data["cons_cargas"] = cargas
+        st.markdown("**Descarga**")
+        descargas = _cons_botones(f"cons_sel_descargas_{assay_id}", list(CONS_CARGAS)[:-1], cons_descargas_marcadas(data))
+        if sorted(descargas) != sorted(CONS_DESCARGAS_DEFECTO) or "cons_descargas" in data:
+            data["cons_descargas"] = descargas
+        if len(descargas) > CONS_MAX_DESCARGAS:
+            st.warning(f"El Excel tiene {CONS_MAX_DESCARGAS} renglones de descarga: solo saldrán las {CONS_MAX_DESCARGAS} cargas mayores.")
+        if cargas and any(i >= max(cargas) for i in descargas):
+            st.warning("Hay descargas iguales o mayores que la carga máxima marcada: esas no saldrán en el Excel.")
+    with st.container(border=True):
         st.markdown(card_header_html("straighten", "Deformaciones (mm)"), unsafe_allow_html=True)
-        st.caption("Se guardan en la app como respaldo de la bitácora; la plantilla toma las lecturas de la máquina.")
+        st.caption("Las de descarga van al Excel. Las de carga quedan como respaldo de la bitácora: el Excel usa las lecturas de la máquina.")
         head = st.columns([1.4, 1, 1])
         head[0].markdown('<div class="cell-muted" style="font-weight:700;">Carga (kg)</div>', unsafe_allow_html=True)
         head[1].markdown('<div class="cell-muted" style="text-align:center;font-weight:700;">Carga</div>', unsafe_allow_html=True)
         head[2].markdown('<div class="cell-muted" style="text-align:center;font-weight:700;">Descarga</div>', unsafe_allow_html=True)
-        for i, carga in enumerate(CONS_CARGAS, start=1):
+        for i in sorted(set(cargas) | set(descargas)):
             row = st.columns([1.4, 1, 1])
-            row[0].markdown(f'<div style="padding-top:8px;">{carga}</div>', unsafe_allow_html=True)
-            for col_i, tipo in ((1, "carga"), (2, "descarga")):
+            row[0].markdown(f'<div style="padding-top:8px;">{cons_kg(i)}</div>', unsafe_allow_html=True)
+            for col_i, tipo, lista in ((1, "carga", cargas), (2, "descarga", descargas)):
                 key = f"cons_def_{i}_{tipo}"
-                data[key] = row[col_i].text_input(f"{carga} kg — {tipo}", value=data.get(key, ""), key=f"{key}_{assay_id}",
-                                                   label_visibility="collapsed")
+                if i in lista:
+                    data[key] = row[col_i].text_input(f"{cons_kg(i)} kg — {tipo}", value=data.get(key, ""), key=f"{key}_{assay_id}",
+                                                       label_visibility="collapsed")
+        row = st.columns([1.4, 1, 1])
+        row[0].markdown('<div style="padding-top:8px;">Sin carga (lectura final)</div>', unsafe_allow_html=True)
+        data["cons_def_final"] = row[2].text_input("Sin carga — descarga", value=data.get("cons_def_final", ""), key=f"cons_def_final_{assay_id}",
+                                                    label_visibility="collapsed")
+        st.caption("La lectura final sin carga da la altura final de la muestra; si se deja vacía se usa la de la descarga más baja.")
         _campo("cons_precarga", "Precarga (g)")
     with st.container(border=True):
         st.markdown(card_header_html("show_chart", "Lecturas de la Máquina"), unsafe_allow_html=True)
-        st.caption("Sube el Excel que arroja la máquina (hoja \"Data2\", columna D): se guardan las lecturas de cada carga y "
+        st.caption("Sube el Excel que arroja la máquina (hoja \"Data2\", columna D) de cada carga marcada: se guardan las lecturas y "
                    "van directo a la hoja \"DATOS MAQUINA\" del Excel que descargas. Un archivo por carga.")
-        if data.get(f"cons_maq_{len(CONS_MAQ_BLOQUES) + 1}"):
-            st.warning("Hay lecturas cargadas en una octava carga que la plantilla no tiene (solo trae 7, de 0,5 a 32 kg): no van al Excel. "
-                       "Revisa que cada archivo esté en su carga.")
+        if data.get("cons_maq_8"):   # de una versión anterior del formato: ya no tiene hoja
+            st.warning("Hay lecturas guardadas en un bloque que el formato ya no tiene; no salen en el Excel.")
             if st.button("Quitar esas lecturas", key=f"cons_maq_quitar_extra_{assay_id}"):
-                data.pop(f"cons_maq_{len(CONS_MAQ_BLOQUES) + 1}", None)
+                data.pop("cons_maq_8", None)
                 if _guardar_inmediato(assay_id, data):
                     st.rerun()
-        for par in range(0, len(CONS_MAQ_BLOQUES), 2):
+        for par in range(0, len(cargas), 2):
             cols = st.columns(2)
-            for col, i in zip(cols, (par + 1, par + 2)):
-                if i > len(CONS_MAQ_BLOQUES):
-                    continue
-                enc = CONS_MAQ_BLOQUES[i - 1][0]
+            for col, i in zip(cols, cargas[par:par + 2]):
+                enc = CONS_MAQ_BLOQUES[i][0]
                 with col:
                     st.markdown(f'<div style="font-weight:700;padding-top:6px;">Carga {enc}</div>', unsafe_allow_html=True)
                     archivo = st.file_uploader(f"Excel de la máquina — {enc}", type=["xlsx"], key=f"cons_maq_upload_{i}_{assay_id}",
@@ -11867,6 +11921,9 @@ def render_consolidacion_form(data, assay_id):
                             data.pop(f"cons_maq_{i}", None)
                             if _guardar_inmediato(assay_id, data):
                                 st.rerun()
+        sin_archivo = [cons_kg(i) for i in cargas if not data.get(f"cons_maq_{i}")]
+        if sin_archivo:
+            st.caption(f"Sin archivo de la máquina: {', '.join(sin_archivo)} kg. Una carga sin archivo no sale en el Excel.")
     with resultados_desplegable():
         filas = resultados_consolidacion(data)
         if filas:
@@ -11883,14 +11940,69 @@ def render_consolidacion_form(data, assay_id):
     render_norma_selector("consolidacion", data, "cons")
 
 
+def _cons_rango_graficas(filas, columna):
+    """Referencia de una serie de gráfica con solo los renglones `filas` de la columna (Excel admite «(A,B:C)» para tramos no seguidos)."""
+    tramos = []
+    for f in filas:
+        if tramos and f == tramos[-1][1] + 1:
+            tramos[-1][1] = f
+        else:
+            tramos.append([f, f])
+    partes = [f"Resultados!${columna}${a}" + (f":${columna}${b}" if b > a else "") for a, b in tramos]
+    return partes[0] if len(partes) == 1 else "(" + ",".join(partes) + ")"
+
+
+def _cons_ajustar_libro(contenido, vaciar, filas_ok, fila_max, hojas_ocultas):
+    """Deja el libro sin las cargas que no se hicieron: (1) vacía sus casillas en «Resultados», (2) las gráficas toman solo los renglones con
+    carga y (3) oculta las hojas de esas cargas. No cambia nada más del formato."""
+    partes = partes_hojas(contenido)
+    salida = BytesIO()
+    with zipfile.ZipFile(BytesIO(contenido)) as zin, zipfile.ZipFile(salida, "w", zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            datos = zin.read(item.filename)
+            if item.filename == partes["Resultados"] and vaciar:
+                xml = datos.decode("utf-8")
+                for ref in vaciar:
+                    m = re.search(r'<c r="' + ref + r'"([^>]*?)(?:/>|>(.*?)</c>)', xml, re.S)
+                    if not m or re.search(r'<f\b[^>]*\bref=', m.group(2) or ""):   # la maestra de una fórmula compartida se deja
+                        continue
+                    atributos = re.sub(r'\s+t="[^"]*"', "", m.group(1)).rstrip("/")
+                    xml = xml[:m.start()] + f'<c r="{ref}"{atributos}/>' + xml[m.end():]
+                datos = xml.encode("utf-8")
+            elif re.match(r"xl/charts/chart\d+\.xml$", item.filename) and b"Resultados!$" in datos:
+                def serie(m):
+                    col, a, b = m.group(1), int(m.group(2)), int(m.group(3))
+                    filas = [f for f in range(a, b + 1) if f in filas_ok]
+                    if a == 45 and b > 45:   # la curva de descarga arranca en la carga máxima que se hizo
+                        filas = [fila_max] + [f for f in filas if f > 45]
+                    return "<c:f>" + _cons_rango_graficas(filas or [37], col) + "</c:f>"
+                xml = re.sub(r"<c:f>Resultados!\$([A-Z]+)\$(\d+):\$\1\$(\d+)</c:f>(?:<c:numCache>.*?</c:numCache>)?",
+                             lambda m: serie(re.match(r"<c:f>Resultados!\$([A-Z]+)\$(\d+):\$[A-Z]+\$(\d+)", m.group(0))),
+                             datos.decode("utf-8"), flags=re.S)
+                datos = xml.encode("utf-8")
+            elif item.filename == "xl/workbook.xml":
+                xml = datos.decode("utf-8")
+                for hoja in hojas_ocultas:
+                    xml = re.sub(r'(<sheet name="' + re.escape(hoja) + r'")(?![^>]*\bstate=)', r'\1 state="hidden"', xml)
+                datos = xml.encode("utf-8")
+            zout.writestr(item, datos)
+    return salida.getvalue()
+
+
 @_exportacion_controlada
 def generar_excel_consolidacion(codigo, perf_codigo, muestra, project, data, observaciones_ensayo=""):
-    """Diligencia entradas del formato 009 sin corregir sus fórmulas. Si una columna de la máquina está calculada por el original, la exportación queda pendiente de revisión."""
+    """Informe GDA-FLC-009. Salen las cargas marcadas que tengan las lecturas de la máquina; las demás quedan fuera de la tabla, de las
+    gráficas y de los índices, con su hoja oculta."""
     data = con_humedad_de_la_muestra("consolidacion", data, muestra)   # la humedad más reciente de la muestra
+    hechas = [i for i in cons_cargas_marcadas(data) if data.get(f"cons_maq_{i}")]
+    fila_de = {i: CONS_MAQ_BLOQUES[i][4] for i in CONS_CARGAS}
+    maxima = max(hechas) if hechas else None
+    descargas = [i for i in cons_descargas_marcadas(data) if maxima is not None and i < maxima][:CONS_MAX_DESCARGAS]
+    lecturas = [(i, v) for i, v in ((i, to_float(data.get(f"cons_def_{i}_descarga"))) for i in descargas) if v is not None]
     # Solo lectura: openpyxl no carga las celdas (la plantilla abierta entera ocupaba ~190 MB); el generador solo escribe entradas.
-    wb = _cargar_plantilla_informe(TEMPLATE_CONSOLIDACION, read_only=True, celdas_formula_editables={"FORMATO": ("AB20",), "GS": ("G21",),
-                                                                                     **{h: ("L29", "L38") for h in CONS_HOJAS_CARGA}})
-    ws = wb["FORMATO"]
+    wb = _cargar_plantilla_informe(TEMPLATE_CONSOLIDACION, read_only=True,
+                                   celdas_formula_editables={"Resultados": ("AB20", "F24", "B46", "B47", "B48")})
+    ws = wb["Resultados"]
     ws["D6"] = project.get("cliente", "") if project else ""
     ws["D7"] = project["nombre"] if project else codigo
     ws["D8"] = project.get("correo_cliente", "") if project else ""
@@ -11905,7 +12017,7 @@ def generar_excel_consolidacion(codigo, perf_codigo, muestra, project, data, obs
     perf = get_perforacion(codigo, perf_codigo)
     ws["D12"] = TIPO_PERFORACION_EXCEL.get(perf["tipo"], "") if perf else ""
     ws["F12"] = perf_para_encabezado(perf_codigo, muestra, perf_codigo)
-    ws["I12"] = muestra["numero"]
+    ws["I12"] = muestra_para_encabezado(perf_codigo, muestra)
     ws["M12"] = to_float(muestra.get("profundidad_de"))
     ws["O12"] = to_float(muestra.get("profundidad_hasta"))
     ws["D13"] = descripcion_para_informe(muestra)
@@ -11914,20 +12026,23 @@ def generar_excel_consolidacion(codigo, perf_codigo, muestra, project, data, obs
     diametro, altura = to_float(data.get("cons_diametro")), to_float(data.get("cons_altura"))
     ws["E19"] = diametro / 10 if diametro is not None else None
     ws["E20"] = altura / 10 if altura is not None else None
-    anillo = to_float(data.get("cons_masa_anillo"))
     ws["E23"] = to_float(data.get("cons_masa_anillo_muestra_ini"))
     ws["F23"] = to_float(data.get("cons_masa_anillo_muestra_fin"))
-    ws["E24"] = anillo
-    ws["F24"] = _cons_final(data, "cons_fin_masa_anillo", "cons_masa_anillo")
+    ws["E24"] = to_float(data.get("cons_masa_anillo"))
+    if to_float(data.get("cons_fin_masa_anillo")) is not None:   # si no, queda la fórmula del formato (= la inicial)
+        ws["F24"] = to_float(data.get("cons_fin_masa_anillo"))
     for col, pref in (("E", "ini"), ("F", "fin")):
         ws[f"{col}28"] = data.get(f"cons_{pref}_recipiente") or None
         ws[f"{col}29"] = to_float(data.get(f"cons_{pref}_humedo"))
         seco = next((v for v in (to_float(data.get(f"cons_{pref}_seco_{h}")) for h in (19, 18, 17)) if v is not None), None)
         ws[f"{col}30"] = seco
         ws[f"{col}31"] = to_float(data.get(f"cons_{pref}_recipiente_masa"))
-    ws["K51"] = data.get("cons_consolidometro") or None
-    ws["K52"] = data.get("cons_metodo") or None
-    ws["K53"] = (data.get("cons_condicion") or "").upper() or None
+    if data.get("cons_consolidometro"):
+        ws["K51"] = data["cons_consolidometro"]
+    if data.get("cons_metodo"):
+        ws["K52"] = f"MÉTODO {data['cons_metodo']}"
+    if data.get("cons_condicion"):
+        ws["K53"] = data["cons_condicion"].upper()
 
     ws["AB18"] = to_float(data.get("cons_pic_no"))
     ws["AB19"] = to_float(data.get("cons_pic_masa_seco"))
@@ -11937,75 +12052,82 @@ def generar_excel_consolidacion(codigo, perf_codigo, muestra, project, data, obs
     ws["AB22"] = to_float(data.get("cons_pic_temp"))
     retenido = to_float(data.get("cons_pct_retenido"))
     ws["Z28"] = retenido if retenido is not None else 0
-    # Hoja GS: el informe de gravedad específica (misma disposición que GDA-FLC-006) con los mismos datos. Sin masa del picnómetro lleno
-    # de agua digitada, G21 queda con su fórmula (la calibración de esa hoja, con la temperatura de G23).
+
+    # Descarga: renglones 46 a 48 (de la mayor a la menor) y 49, la lectura final sin carga, que da la altura final de la muestra.
+    for k, (i, lectura) in enumerate(lecturas):
+        ws[f"B{46 + k}"] = round(float(CONS_CARGAS[i]) * 9.8 * 10, 3)   # la misma cuenta del formato: kg del brazo × 9,8 × 10
+        ws[f"D{46 + k}"] = lectura
+    final = to_float(data.get("cons_def_final"))
+    if final is None:
+        final = lecturas[-1][1] if lecturas else 0
+    ws["D49"] = final
+
+    # Hoja GS: el informe de gravedad específica con los mismos datos. El encabezado lo trae por fórmula desde «Resultados».
     if "GS" in wb.sheetnames:
         gs = wb["GS"]
-        _llenar_encabezado_gravedad(gs, codigo, perf_codigo, muestra, project, data)
+        gs["D12"] = perf_para_encabezado(perf_codigo, muestra, perf_codigo)
+        gs["F12"] = muestra_para_encabezado(perf_codigo, muestra)
+        gs["I12"] = to_float(muestra.get("profundidad_de"))
+        gs["K12"] = to_float(muestra.get("profundidad_hasta"))
+        gs["C13"] = descripcion_para_informe(muestra)
         gs["G19"] = to_float(data.get("cons_pic_no"))
         gs["G20"] = to_float(data.get("cons_pic_masa_seco"))
-        if to_float(data.get("cons_pic_masa_agua")) is not None:
-            gs["G21"] = to_float(data.get("cons_pic_masa_agua"))
+        masa_pic, _origen = _cons_masa_pic_agua(data)
+        gs["G21"] = round(masa_pic, 3) if masa_pic is not None else None
         gs["G22"] = to_float(data.get("cons_pic_masa_agua_suelo"))
         gs["G23"] = to_float(data.get("cons_pic_temp"))
         gs["D32"] = retenido if retenido is not None else 0
 
-    # Hoja de cada carga con lecturas de la máquina: la carga aplicada en el brazo (L29, kg; de ahí salen la fuerza y el esfuerzo de la
-    # tabla de FORMATO y con ellos Cc, Cr, av y mv) y √t90 por el método de Taylor (L38; de ahí salen D90, D100, t100 y Cv).
-    for i, hoja in enumerate(CONS_HOJAS_CARGA, start=1):
-        if not data.get(f"cons_maq_{i}") or hoja not in wb.sheetnames:
-            continue
-        wb[hoja]["L29"] = float(CONS_CARGAS[i - 1])
+    # Hoja de cada carga: √t90 por el método de Taylor (L38; de ahí salen D90, D100, t100 y Cv). La carga ya viene en L29.
+    for i in hechas:
+        hoja = CONS_MAQ_BLOQUES[i][3]
         raiz = cons_raiz_t90(data, i)
         if raiz is not None:
             wb[hoja]["L38"] = round(raiz, 3)
-    # Descarga: la plantilla toma la deformación (mm) al bajar a 8, 2 y 0,5 kg de "Datos " AA2:AA4 (Z2:Z4); se usan las de la bitácora.
-    if "Datos " in wb.sheetnames:
-        for fila, carga in ((2, "8.0"), (3, "2.0"), (4, "0.5")):
-            valor = to_float(data.get(f"cons_def_{CONS_CARGAS.index(carga) + 1}_descarga"))
-            if valor is not None:
-                wb["Datos "][f"AA{fila}"] = valor
+    for celda in ("AA2", "AA3", "AA4", "AA5"):   # restos de un ensayo anterior que trae la plantilla
+        wb["Datos "][celda] = None
 
     # Lecturas de la máquina: la plantilla ya trae la rejilla de tiempos (min) de cada carga en "DATOS MAQUINA ";
     # se escribe la deformación de la máquina interpolada en cada tiempo, hasta donde haya datos.
     hoja_maq = wb["DATOS MAQUINA "]
     rejilla = _cons_rejilla_tiempos(TEMPLATE_CONSOLIDACION)
-    for i, (_enc, col_t, col_d) in enumerate(CONS_MAQ_BLOQUES, start=1):
-        puntos = data.get(f"cons_maq_{i}")
-        if not puntos:
-            continue
+    for i in hechas:
+        _nombre, col_t, col_d, _hoja, _fila = CONS_MAQ_BLOQUES[i]
+        puntos = data[f"cons_maq_{i}"]
         for fila, t_min in rejilla[col_t]:
             hoja_maq[f"{col_d}{fila}"] = _cons_deformacion_en(puntos, t_min * 60)
 
     bio = BytesIO()
     wb.save(bio)
     salida = bio.getvalue()
-    # La calibración de los picnómetros (B110:G110 = a·T + b) toma la temperatura de B109:G109, que en la plantilla apunta a G23 (vacía en
-    # esta hoja: así la masa del picnómetro lleno de agua salía como si el ensayo fuera a 0 °C). La temperatura del ensayo está en AB22.
-    # Fórmulas rotas de la plantilla, corregidas en la descarga solo si todavía están como venían (todas de una vez: el archivo pesa 15 MB
-    # descomprimido y rearmarlo una vez por hoja hacía la descarga muy lenta).
+
+    # Índices del formato (Cc, Cr, av, mv): la plantilla los calcula con las cargas de 16 y 32 kg, 1 y 2 kg y la descarga a 0,5 kg; se pasan
+    # a las cargas que de verdad se hicieron. Y dos fórmulas rotas, corregidas solo si todavía están como venían.
     partes = partes_hojas(salida)
-    cambios = {partes["FORMATO"]: {
-        **{c: ("$G$23", "$AB$22") for c in ("B109", "G109")},
-        "K30": ("#REF!", "AB25"),   # Gs de los cálculos de volumen y relación de vacíos (J30 «Gs»): es la gravedad específica de AB25
-    }}
-    # Hoja de 1,0 kg: la deformación (columna E) perdió sus referencias; queda como en las demás cargas (lectura − lectura inicial D19).
-    if "1,0 kg " in partes:
-        cambios.setdefault(partes["1,0 kg "], {}).update({"E19": ("#REF!-#REF!", "D19-$D$19"), "E20": ("D19-#REF!", "D20-$D$19")})
-    # Hojas de 1,0 a 32 kg: la fila de √t = 0.32 (6 s) leía la lectura de t = 0 de "Datos " (fila 39) y toda la columna quedaba corrida un
-    # tiempo; como en la hoja de 0,5 kg, las filas 20 a 49 leen las filas 40 a 69 (la fila 19 ya es el final de la carga anterior).
-    for hoja, col in zip(CONS_HOJAS_CARGA[1:], "DEFGHI"):
-        if hoja in partes:
-            cambios.setdefault(partes[hoja], {}).update({f"D{f}": (f"'Datos '!{col}{f + 19}", f"'Datos '!{col}{f + 20}") for f in range(20, 50)})
-    # M9 de las hojas de carga usa CONCAT, que esa versión de Excel no tiene (#¿NOMBRE?).
-    for nombre, parte in partes.items():
-        if "kg" in nombre:
-            cambios.setdefault(parte, {})["M9"] = ('_xludf.CONCAT(FORMATO!N9," ","-"," ",FORMATO!P9)', 'CONCATENATE(FORMATO!N9," - ",FORMATO!P9)')
-    return cambiar_formulas_varias(salida, cambios)
+    filas_carga = sorted(fila_de[i] for i in hechas)
+    filas_descarga = [46 + k for k in range(len(lecturas))]
+    resultados = {c: ("$G$23", "$AB$22") for c in ("B109", "G109")}   # la calibración del picnómetro tomaba una celda vacía
+    resultados["Z30"] = ("100-X30", "100-Z28")                        # «% que pasa» = 100 − % retenido
+    cc, cr, av = "ABS(H45-H44)/(LOG(C45)-LOG(C44))", "ABS(H45-H48)/(LOG(C45)-LOG(C48))", "ABS((H41-H40)/(C41-C40))"
+    if len(filas_carga) >= 2:
+        alto, siguiente = filas_carga[-1], filas_carga[-2]
+        resultados["F51"] = (cc, f"ABS(H{alto}-H{siguiente})/(LOG(C{alto})-LOG(C{siguiente}))")
+    if filas_carga and filas_descarga:
+        alto, bajo = filas_carga[-1], filas_descarga[-1]
+        resultados["F52"] = (cr, f"ABS(H{alto}-H{bajo})/(LOG(C{alto})-LOG(C{bajo}))")
+    sin_av = not {40, 41} <= set(filas_carga)
+    resultados = {c: v for c, v in resultados.items() if v[0] != v[1]}
+    salida = cambiar_formulas_varias(salida, {partes["Resultados"]: resultados})
+
+    vaciar = [f"{c}{fila_de[i]}" for i in CONS_CARGAS if i not in hechas for c in "BCDI"]
+    vaciar += [f"{c}{46 + k}" for k in range(len(lecturas), CONS_MAX_DESCARGAS) for c in "BCD"]
+    vaciar += (["F51"] if len(filas_carga) < 2 else []) + ([] if filas_carga and filas_descarga else ["F52"]) + (["F53", "F54"] if sin_av else [])
+    return _cons_ajustar_libro(salida, vaciar, {37, 49, *filas_carga, *filas_descarga}, filas_carga[-1] if filas_carga else 37,
+                               [CONS_MAQ_BLOQUES[i][3] for i in CONS_CARGAS if i not in hechas])
 
 # Descarga desde la tarjeta del ensayo en la muestra (no hay paquete por perforación: cada muestra usa varias hojas).
 EXCEL_INDIVIDUAL_CONFIG["consolidacion"] = {
-    "hoja": "FORMATO", "generar": generar_excel_consolidacion, "ext": "xlsx",
+    "hoja": "Resultados", "generar": generar_excel_consolidacion, "ext": "xlsx",
     "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "prefijo": "Consolidacion", "etiqueta": "Consolidación", "bitacora": "Consolidación",
 }
@@ -15136,8 +15258,10 @@ def render_read_only_summary(tipo, data, laboratorista="—", muestra_id=None):
         with st.container(border=True):
             st.markdown(card_header_html("straighten", "Deformaciones (mm)"), unsafe_allow_html=True)
             st.markdown(param_table_ncol_html(["CARGA (kg)", "CARGA", "DESCARGA"],
-                                              [(c, data.get(f"cons_def_{i}_carga"), data.get(f"cons_def_{i}_descarga"))
-                                               for i, c in enumerate(CONS_CARGAS, start=1)]), unsafe_allow_html=True)
+                                              [(cons_kg(i), data.get(f"cons_def_{i}_carga") if i in cons_cargas_marcadas(data) else None,
+                                                data.get(f"cons_def_{i}_descarga") if i in cons_descargas_marcadas(data) else None)
+                                               for i in sorted(set(cons_cargas_marcadas(data)) | set(cons_descargas_marcadas(data)))]
+                                              + [("Sin carga (final)", None, data.get("cons_def_final"))]), unsafe_allow_html=True)
         resultados = resultados_consolidacion(data)
         if resultados:
             with resultados_desplegable():

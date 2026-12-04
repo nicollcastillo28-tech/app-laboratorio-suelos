@@ -179,17 +179,19 @@ def _consolidacion():
         d[f"cons_{pref}_humedo"] = _n(20.0 + 60.0 * (1 + w / 100))
         for h in (17, 18, 19):
             d[f"cons_{pref}_seco_{h}"] = "80.00"
-    # Deformación de cada escalón de carga (mm) en la bitácora y lecturas de la máquina (un archivo por carga).
-    incrementos = [0.020, 0.030, 0.050, 0.090, 0.160, 0.280, 0.450]   # las 7 cargas de la plantilla (0,5 a 32 kg)
+    # Lecturas de la máquina (un archivo por carga, de 0,25 a 16 kg) y deformaciones de la bitácora; descarga a 8, 2 y 0,5 kg.
+    incrementos = [0.020, 0.030, 0.050, 0.090, 0.160, 0.280, 0.450]
     acumulada = 0.0
     tiempos = [0, 6, 15, 30, 60, 120, 240, 480, 900, 1800, 3600, 7200, 14400, 28800, 57600, 86400]
-    for i, inc in enumerate(incrementos, start=1):
+    for i, inc in enumerate(incrementos):
         puntos = [[float(t), round(acumulada + inc * (1 - math.exp(-t / 1500.0)), 4)] for t in tiempos]
         acumulada = puntos[-1][1]
         d[f"cons_maq_{i}"] = puntos
-    for i, (c, ds) in enumerate(zip((0.05, 0.09, 0.17, 0.31, 0.55, 0.86, 1.30), (1.60, 1.58, 1.55, 1.50, 1.43, 1.35, 1.25)), start=1):
-        d[f"cons_def_{i}_carga"] = _n(c, 3)
-        d[f"cons_def_{i}_descarga"] = _n(ds, 3)
+        d[f"cons_def_{i}_carga"] = _n(acumulada, 3)
+    d["cons_cargas"] = list(range(7))   # sin la de 32 kg
+    for i, lectura in ((5, 0.98), (3, 0.86), (1, 0.72)):
+        d[f"cons_def_{i}_descarga"] = _n(lectura, 3)
+    d["cons_def_final"] = "0.600"
     return d
 
 

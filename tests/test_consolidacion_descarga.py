@@ -63,10 +63,17 @@ class DescargaConsolidacionTest(unittest.TestCase):
         # Antes tardaba minutos (y el servidor cortaba la descarga): reescribía el XML entero por cada lectura de la máquina.
         self.assertLess(time.time() - inicio, 60)
         wb = load_workbook(BytesIO(contenido))
-        self.assertEqual(wb["FORMATO"]["AB18"].value, 3)
-        self.assertEqual(wb["DATOS MAQUINA "]["C5"].value, ns["_cons_deformacion_en"](datos["cons_maq_1"], wb["DATOS MAQUINA "]["B5"].value * 60))
-        self.assertEqual(wb["0.5 kg"]["L29"].value, 0.5)
-        self.assertEqual(wb["FORMATO"]["K30"].value, "=AB25")
+        hoja = wb["Resultados"]
+        self.assertEqual(hoja["AB18"].value, 3)
+        self.assertEqual(wb["DATOS MAQUINA "]["C5"].value, ns["_cons_deformacion_en"](datos["cons_maq_0"], wb["DATOS MAQUINA "]["B5"].value * 60))
+        self.assertEqual(wb["DATOS MAQUINA "]["F5"].value, ns["_cons_deformacion_en"](datos["cons_maq_1"], wb["DATOS MAQUINA "]["E5"].value * 60))
+        # Sin la carga de 32 kg: su renglón queda vacío, su hoja oculta y los índices usan 16 y 8 kg.
+        self.assertIsNone(hoja["B45"].value)
+        self.assertIsNone(hoja["D45"].value)
+        self.assertEqual(wb["32,0 kg"].sheet_state, "hidden")
+        self.assertEqual(wb["0.25 kg"].sheet_state, "visible")
+        self.assertEqual(hoja["F51"].value, "=ABS(H44-H43)/(LOG(C44)-LOG(C43))")
+        self.assertEqual([hoja[c].value for c in ("D46", "D47", "D48", "D49")], [0.98, 0.86, 0.72, 0.6])
 
 
 if __name__ == "__main__":
