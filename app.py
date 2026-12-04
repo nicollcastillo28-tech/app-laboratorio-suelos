@@ -355,9 +355,45 @@ st.markdown(f"""
     estuviera bien. Se excluyen los mismos contenedores de "no son una tarjeta" que ya excluía la
     regla del acento izquierdo, más "logout-btn" (el ícono de cerrar sesión, invisible cuando su
     contenedor quedaba con este fondo blanco por detrás). */
-    div[data-testid="stVerticalBlock"][data-test-scroll-behavior="normal"]:not(.st-key-topbar):not(.st-key-topbar-nav):not(.st-key-bottomnav):not(.st-key-notif-popover-body):not(.st-key-fab-new-project):not(.st-key-back-sticky):not(.st-key-proj-sticky):not(.st-key-muestra-obs-box):not(.st-key-home-actions):not([class*="st-key-home-tiles"]):not([class*="st-key-tile-"]):not(.st-key-bell-alert):not(.st-key-bell-quiet):not(.st-key-logout-btn):not([class*="st-key-modo-jefe"]):not([class*="st-key-vercard_"]):not(:has(> [data-testid="stLayoutWrapper"] > .st-key-desc-visual-card)):not([class*="st-key-notif-card-"]):not([class*="st-key-chip"]):not([role="dialog"] *) {{
+    div[data-testid="stVerticalBlock"][data-test-scroll-behavior="normal"]:not(.st-key-topbar):not(.st-key-topbar-nav):not(.st-key-bottomnav):not(.st-key-notif-popover-body):not(.st-key-fab-new-project):not(.st-key-back-sticky):not(.st-key-proj-sticky):not(.st-key-muestra-obs-box):not(.st-key-home-actions):not([class*="st-key-home-tiles"]):not([class*="st-key-tile-"]):not(.st-key-bell-alert):not(.st-key-bell-quiet):not(.st-key-logout-btn):not([class*="st-key-modo-jefe"]):not([class*="st-key-vercard_"]):not(:has(> [data-testid="stLayoutWrapper"] > .st-key-desc-visual-card)):not([class*="st-key-notif-card-"]):not([class*="st-key-chip"]):not([class*="st-key-consdef-"]):not([role="dialog"] *) {{
         border-radius: 12px !important; border: 1px solid {BORDER} !important;
         box-shadow: 0 1px 4px rgba(11,28,48,0.08) !important; background: {SURFACE} !important;
+    }}
+    /* Consolidación · tarjeta de deformaciones: carga | descarga | precarga y resumen */
+    [class*="st-key-consdef-"] {{ border: 1px solid {BORDER}; border-radius: 12px; background: {SURFACE}; padding: 12px 14px !important; gap: 6px !important; }}
+    .st-key-consdef-desc {{ border: 1.5px solid {PRIMARY} !important; }}
+    .st-key-consdef-pre, .st-key-consdef-res {{ background: #F6F8F6 !important; }}
+    .cd-tit {{ display:flex; align-items:center; gap:9px; font-weight:800; font-size:16px; color:{TEXT}; }}
+    .cd-num {{ background:{PRIMARY}; color:#FFFFFF; border-radius:50%; width:23px; height:23px; display:inline-flex; align-items:center; justify-content:center; font-size:13px; }}
+    .cd-pill {{ margin-left:auto; border-radius:999px; padding:2px 10px; font-size:11px; font-weight:700; background:#ECEFEC; color:#555B55; white-space:nowrap; }}
+    .cd-pill.excel {{ background:{PRIMARY}; color:#FFFFFF; }}
+    .cd-head {{ display:flex; font-size:10.5px; font-weight:700; letter-spacing:.04em; color:#6B726B; border-bottom:1px solid {BORDER}; padding:6px 0 4px; }}
+    .cd-head span:nth-child(1) {{ flex:0.8; }} .cd-head span:nth-child(2) {{ flex:1.35; text-align:right; padding-right:8px; }} .cd-head span:nth-child(3) {{ flex:0.75; text-align:right; }}
+    .cd-kg {{ font-weight:700; line-height:1.15; white-space:nowrap; }}
+    .cd-sub {{ display:block; font-size:10px; font-weight:700; color:{PRIMARY}; }}
+    .cd-tag {{ display:inline-block; margin-left:5px; font-size:9.5px; font-weight:700; color:{PRIMARY}; border:1px solid {PRIMARY}; border-radius:6px; padding:0 4px; vertical-align:middle; }}
+    .cd-delta {{ text-align:right; font-family:'JetBrains Mono', monospace; font-size:12.5px; color:#6B726B; white-space:nowrap; }}
+    .cd-fijo {{ display:flex; justify-content:flex-end; align-items:baseline; gap:6px; background:#FFFFFF; border:1px solid {BORDER}; border-radius:8px; padding:7px 10px; font-family:'JetBrains Mono', monospace; font-size:15px; }}
+    .cd-fijo small {{ font-size:11px; color:#6B726B; }}
+    /* el margen negativo que Streamlit pone bajo cada texto montaba las casillas sobre los encabezados */
+    [class*="st-key-consdef-"] [data-testid="stMarkdownContainer"] {{ margin-bottom:0 !important; }}
+    [data-testid="stHorizontalBlock"]:has(.cd-max):not(:has([data-testid="stHorizontalBlock"])) {{ background:#EEF7F1; border-radius:8px; padding:2px 0; }}
+    .st-key-consdef-carga input, .st-key-consdef-desc input, .st-key-consdef-pre input {{ text-align:right !important; font-family:'JetBrains Mono', monospace !important; }}
+    /* unidad dentro de la casilla */
+    [class*="st-key-consdef-"] [data-testid="stTextInputRootElement"] {{ position:relative; }}
+    [class*="st-key-consdef-"] [data-testid="stTextInputRootElement"] input {{ padding-right:32px !important; }}
+    .st-key-consdef-carga [data-testid="stTextInputRootElement"]::after, .st-key-consdef-desc [data-testid="stTextInputRootElement"]::after,
+    .st-key-consdef-pre [data-testid="stTextInputRootElement"]::after {{ content:"mm"; position:absolute; right:10px; top:50%; transform:translateY(-50%); font-size:11px; color:#6B726B; pointer-events:none; }}
+    .st-key-consdef-pre [data-testid="stTextInputRootElement"]::after {{ content:"g"; }}
+    .cd-res {{ display:flex; justify-content:space-between; align-items:baseline; border-bottom:1px solid {BORDER}; padding:7px 0; font-size:13px; }}
+    .cd-res b {{ font-family:'JetBrains Mono', monospace; font-size:16px; }}
+    .cd-res.final {{ border-bottom:none; font-weight:800; }} .cd-res.final b {{ color:{PRIMARY}; font-size:21px; }}
+    .cd-nota {{ font-size:12px; color:#6B726B; line-height:1.45; }}
+    /* En pantallas medianas (tablet) carga y descarga quedan lado a lado y la precarga con el resumen pasan debajo */
+    @media (max-width: 1150px) {{
+        div[data-testid="stHorizontalBlock"][data-testid="stHorizontalBlock"][data-testid="stHorizontalBlock"]:has(.st-key-consdef-carga):has(.st-key-consdef-desc) {{ flex-wrap: wrap !important; }}
+        div[data-testid="stHorizontalBlock"]:has(.st-key-consdef-carga):has(.st-key-consdef-desc) > div[data-testid="stColumn"] {{ flex: 1 1 300px !important; min-width: 300px !important; }}
+        div[data-testid="stHorizontalBlock"]:has(.st-key-consdef-carga):has(.st-key-consdef-desc) > div[data-testid="stColumn"]:last-child {{ flex-basis: 100% !important; }}
     }}
     /* Defensa adicional: el fondo de la barra y del botón de cerrar sesión se fuerzan también con
        el selector completo (tag + clase), más específico que cualquier regla genérica de tarjeta,
@@ -436,7 +472,7 @@ st.markdown(f"""
        borde tapando el grupo entero en vez de resaltar una sola tarjeta. bell-alert/bell-quiet
        (el botón-contenedor de la campana en el topbar) tampoco: es un ícono, no una tarjeta —
        se veía como una rayita verde suelta pegada a la campana. */
-    div[data-testid="stVerticalBlock"][data-test-scroll-behavior="normal"]:not(.st-key-topbar):not(.st-key-topbar-nav):not(.st-key-bottomnav):not(.st-key-notif-popover-body):not(.st-key-fab-new-project):not(.st-key-back-sticky):not(.st-key-proj-sticky):not(.st-key-muestra-obs-box):not(.st-key-home-actions):not([class*="st-key-home-tiles"]):not([class*="st-key-tile-"]):not(.st-key-bell-alert):not(.st-key-bell-quiet):not(.st-key-logout-btn):not([class*="st-key-modo-jefe"]):not([class*="st-key-vercard_"]):not(:has(> [data-testid="stLayoutWrapper"] > .st-key-desc-visual-card)):not([class*="st-key-notif-card-"]):not([class*="st-key-chip"]):not([role="dialog"] *) {{
+    div[data-testid="stVerticalBlock"][data-test-scroll-behavior="normal"]:not(.st-key-topbar):not(.st-key-topbar-nav):not(.st-key-bottomnav):not(.st-key-notif-popover-body):not(.st-key-fab-new-project):not(.st-key-back-sticky):not(.st-key-proj-sticky):not(.st-key-muestra-obs-box):not(.st-key-home-actions):not([class*="st-key-home-tiles"]):not([class*="st-key-tile-"]):not(.st-key-bell-alert):not(.st-key-bell-quiet):not(.st-key-logout-btn):not([class*="st-key-modo-jefe"]):not([class*="st-key-vercard_"]):not(:has(> [data-testid="stLayoutWrapper"] > .st-key-desc-visual-card)):not([class*="st-key-notif-card-"]):not([class*="st-key-chip"]):not([class*="st-key-consdef-"]):not([role="dialog"] *) {{
         border-left: 4px solid {PRIMARY} !important;
     }}
     /* Tarjetas de "Ensayos asignados" (una por ensayo): más separación entre sí y sombra
@@ -11638,6 +11674,24 @@ def cons_descargas_marcadas(data):
     return sorted((i for i in marcadas if i in CONS_CARGAS), reverse=True)
 
 
+def cons_lectura_descarga(data, i):
+    """Lectura (mm) de la descarga a la carga i. La descarga arranca en la carga máxima, cuya lectura es la misma de la carga."""
+    cargas = cons_cargas_marcadas(data)
+    if cargas and i == max(cargas):
+        carga = to_float(data.get(f"cons_def_{i}_carga"))
+        if carga is not None:
+            return carga
+    return to_float(data.get(f"cons_def_{i}_descarga"))
+
+
+def cons_lectura_final(data):
+    """Lectura sin carga (altura final de la muestra); si no se digitó, la de la descarga a la carga más baja; None si no hay."""
+    final = to_float(data.get("cons_def_final"))
+    if final is not None:
+        return final
+    return next((v for v in (cons_lectura_descarga(data, i) for i in sorted(CONS_CARGAS)) if v is not None), None)
+
+
 def cons_kg(i):
     """Carga i como se lee: 0,25 · 0,5 · 1 …"""
     return fmt_num(float(CONS_CARGAS[i]), 2).replace(".", ",")
@@ -11791,6 +11845,99 @@ def _cons_botones(skey, opciones, actuales):
     return sorted(st.session_state[skey])
 
 
+def _cons_mm(valor, signo=False):
+    """1.51 -> «1,510»; con signo, «+0,469» / «−0,066»."""
+    if valor is None:
+        return "—"
+    texto = f"{abs(valor) if signo else valor:.3f}".replace(".", ",")
+    return (("+" if valor >= 0 else "−") + texto) if signo else texto
+
+
+def _cons_tarjeta_deformaciones(data, assay_id, cargas, descargas):
+    """Lecturas del deformímetro: cargando, descargando (lo que va al Excel) y a un lado la precarga y el resumen."""
+    st.markdown(card_header_html("straighten", "Deformaciones (mm)",
+                                 '<span class="cell-muted">Lecturas del deformímetro: primero cargando, luego descargando</span>'),
+                unsafe_allow_html=True)
+    maxima = max(cargas) if cargas else None
+    al_excel = [i for i in sorted(descargas, reverse=True) if maxima is not None and i <= maxima][:CONS_MAX_DESCARGAS]
+    anchos = [0.8, 1.35, 0.75]
+
+    def _entrada(col, i, tipo):
+        key = f"cons_def_{i}_{tipo}"
+        data[key] = col.text_input(f"{cons_kg(i)} kg — {tipo}", value=data.get(key, ""), key=f"{key}_{assay_id}",
+                                   label_visibility="collapsed", placeholder="0.000")
+
+    def _kg(col, i, sub="", maximo=False):
+        etiqueta = f'<span class="cd-tag">Excel</span>' if sub.startswith("=excel") else ""
+        sub = sub.replace("=excel", "")
+        col.markdown(f'<div class="cd-kg{" cd-max" if maximo else ""}">{cons_kg(i)}{etiqueta}'
+                     + (f'<span class="cd-sub">{sub}</span>' if sub else "") + '</div>', unsafe_allow_html=True)
+
+    def _delta(col, valor, signo=True):
+        col.markdown(f'<div class="cd-delta">{_cons_mm(valor, signo)}</div>', unsafe_allow_html=True)
+
+    col_carga, col_desc, col_lado = st.columns([1, 1.06, 0.62], gap="small")
+    with col_carga, st.container(key="consdef-carga"):
+        st.markdown('<div class="cd-tit"><span class="cd-num">1</span>Carga ↓<span class="cd-pill">Solo bitácora</span></div>'
+                    '<div class="cd-head"><span>CARGA (KG)</span><span>LECTURA</span><span>Δ ESCALÓN</span></div>', unsafe_allow_html=True)
+        anterior = 0.0
+        for i in sorted(cargas):
+            row = st.columns(anchos, vertical_alignment="center")
+            _kg(row[0], i, "MÁXIMA" if i == maxima else "", maximo=i == maxima)
+            _entrada(row[1], i, "carga")
+            actual = to_float(data.get(f"cons_def_{i}_carga"))
+            _delta(row[2], actual - anterior if actual is not None else None)
+            if actual is not None:
+                anterior = actual
+
+    # En la descarga: las cargas marcadas, las que van al Excel y cualquiera que ya tenga lectura, de la mayor a la menor.
+    filas_desc = sorted({i for i in CONS_CARGAS if maxima is not None and i < maxima
+                         and (i in cargas or i in al_excel or str(data.get(f"cons_def_{i}_descarga", "")).strip())}, reverse=True)
+    with col_desc, st.container(key="consdef-desc"):
+        st.markdown('<div class="cd-tit"><span class="cd-num">2</span>Descarga ↑<span class="cd-pill excel">Va al Excel</span></div>'
+                    '<div class="cd-head"><span>CARGA (KG)</span><span>LECTURA</span><span>REBOTE</span></div>', unsafe_allow_html=True)
+        anterior = None
+        if maxima is not None:
+            row = st.columns(anchos, vertical_alignment="center")
+            _kg(row[0], maxima, ("=excel" if maxima in al_excel else "") + "= lectura de carga", maximo=True)
+            anterior = cons_lectura_descarga(data, maxima)
+            row[1].markdown(f'<div class="cd-fijo">{html.escape(f"{anterior:.3f}") if anterior is not None else "—"}<small>mm</small></div>',
+                            unsafe_allow_html=True)
+            _delta(row[2], None)
+        for i in filas_desc:
+            row = st.columns(anchos, vertical_alignment="center")
+            _kg(row[0], i, "=excel" if i in al_excel else "")
+            _entrada(row[1], i, "descarga")
+            actual = to_float(data.get(f"cons_def_{i}_descarga"))
+            _delta(row[2], actual - anterior if None not in (actual, anterior) else None)
+            if actual is not None:
+                anterior = actual
+        row = st.columns(anchos, vertical_alignment="center")
+        row[0].markdown('<div class="cd-kg cd-max">Sin carga<span class="cd-sub">Lectura final</span></div>', unsafe_allow_html=True)
+        data["cons_def_final"] = row[1].text_input("Sin carga — descarga", value=data.get("cons_def_final", ""),
+                                                    key=f"cons_def_final_{assay_id}", label_visibility="collapsed", placeholder="0.000")
+        actual = to_float(data.get("cons_def_final"))
+        _delta(row[2], actual - anterior if None not in (actual, anterior) else None)
+
+    with col_lado:
+        with st.container(key="consdef-pre"):
+            st.markdown('<div style="font-weight:800;">Precarga</div>', unsafe_allow_html=True)
+            data["cons_precarga"] = st.text_input("Precarga (g)", value=data.get("cons_precarga", ""), key=f"cons_precarga_{assay_id}",
+                                                   label_visibility="collapsed", placeholder="0")
+            st.markdown('<div class="cd-nota">Se aplica antes del primer escalón.</div>', unsafe_allow_html=True)
+        maxima_mm = to_float(data.get(f"cons_def_{maxima}_carga")) if maxima is not None else None
+        final_mm = cons_lectura_final(data)
+        recupera = maxima_mm - final_mm if None not in (maxima_mm, final_mm) else None
+        with st.container(key="consdef-res"):
+            st.markdown('<div style="font-size:11px;font-weight:800;letter-spacing:.05em;color:#6B726B;">RESUMEN (mm)</div>'
+                        f'<div class="cd-res"><span>Deformación máx.</span><b>{_cons_mm(maxima_mm)}</b></div>'
+                        f'<div class="cd-res"><span>Recuperación</span><b>{_cons_mm(recupera)}</b></div>'
+                        f'<div class="cd-res final"><span>Final</span><b>{_cons_mm(final_mm)}</b></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="cd-nota">La descarga a la carga máxima se copia de la carga. Al Excel van las descargas con la etiqueta '
+                    f'<span class="cd-tag">Excel</span> (máximo {CONS_MAX_DESCARGAS}) y la lectura <b>sin carga</b>, que da la altura final de '
+                    f'la muestra; si queda vacía se usa la descarga más baja.</div>', unsafe_allow_html=True)
+
+
 def render_consolidacion_form(data, assay_id):
 
     def _campo(key, label, placeholder="0.00"):
@@ -11864,8 +12011,9 @@ def render_consolidacion_form(data, assay_id):
         cargas = _cons_botones(f"cons_sel_cargas_{assay_id}", list(CONS_CARGAS), cons_cargas_marcadas(data))
         if cargas != list(CONS_CARGAS) or "cons_cargas" in data:   # solo se guarda si se cambió: abrir el ensayo no cuenta como digitar
             data["cons_cargas"] = cargas
-        st.markdown("**Descarga**")
-        st.caption("Se marcan solas según la carga inicial: desde 0,25 kg → 0,5, 2 y 8; desde 0,5 kg → 1, 4 y 16. Puedes cambiarlas.")
+        st.markdown("**Descargas que van al Excel** (máximo 3)")
+        st.caption("Se marcan solas según la carga inicial: desde 0,25 kg → 0,5, 2 y 8; desde 0,5 kg → 1, 4 y 16. Las lecturas de todas "
+                   "las descargas se digitan abajo.")
         automaticas = sorted(cons_descargas_defecto(cargas))
         skey, marca = f"cons_sel_descargas_{assay_id}", f"cons_descargas_auto_{assay_id}"
         # Al cambiar la carga inicial cambian las automáticas; si ya se habían escogido a mano, se respetan.
@@ -11882,26 +12030,7 @@ def render_consolidacion_form(data, assay_id):
         if cargas and data.get("cons_descargas") is not None and any(i > max(cargas) for i in descargas):
             st.warning("Hay descargas mayores que la carga máxima marcada: esas no saldrán en el Excel.")
     with st.container(border=True):
-        st.markdown(card_header_html("straighten", "Deformaciones (mm)"), unsafe_allow_html=True)
-        st.caption("Las de descarga van al Excel. Las de carga quedan como respaldo de la bitácora: el Excel usa las lecturas de la máquina.")
-        head = st.columns([1.4, 1, 1])
-        head[0].markdown('<div class="cell-muted" style="font-weight:700;">Carga (kg)</div>', unsafe_allow_html=True)
-        head[1].markdown('<div class="cell-muted" style="text-align:center;font-weight:700;">Carga</div>', unsafe_allow_html=True)
-        head[2].markdown('<div class="cell-muted" style="text-align:center;font-weight:700;">Descarga</div>', unsafe_allow_html=True)
-        for i in sorted(set(cargas) | set(descargas)):
-            row = st.columns([1.4, 1, 1])
-            row[0].markdown(f'<div style="padding-top:8px;">{cons_kg(i)}</div>', unsafe_allow_html=True)
-            for col_i, tipo, lista in ((1, "carga", cargas), (2, "descarga", descargas)):
-                key = f"cons_def_{i}_{tipo}"
-                if i in lista:
-                    data[key] = row[col_i].text_input(f"{cons_kg(i)} kg — {tipo}", value=data.get(key, ""), key=f"{key}_{assay_id}",
-                                                       label_visibility="collapsed")
-        row = st.columns([1.4, 1, 1])
-        row[0].markdown('<div style="padding-top:8px;">Sin carga (lectura final)</div>', unsafe_allow_html=True)
-        data["cons_def_final"] = row[2].text_input("Sin carga — descarga", value=data.get("cons_def_final", ""), key=f"cons_def_final_{assay_id}",
-                                                    label_visibility="collapsed")
-        st.caption("La lectura final sin carga da la altura final de la muestra; si se deja vacía se usa la de la descarga más baja.")
-        _campo("cons_precarga", "Precarga (g)")
+        _cons_tarjeta_deformaciones(data, assay_id, cargas, descargas)
     with st.container(border=True):
         st.markdown(card_header_html("show_chart", "Lecturas de la Máquina"), unsafe_allow_html=True)
         st.caption("Sube el Excel que arroja la máquina (hoja \"Data2\", columna D) de cada carga marcada: se guardan las lecturas y "
@@ -12016,7 +12145,7 @@ def generar_excel_consolidacion(codigo, perf_codigo, muestra, project, data, obs
     fila_de = {i: CONS_MAQ_BLOQUES[i][4] for i in CONS_CARGAS}
     maxima = max(hechas) if hechas else None
     descargas = [i for i in cons_descargas_marcadas(data) if maxima is not None and i <= maxima][:CONS_MAX_DESCARGAS]
-    lecturas = [(i, v) for i, v in ((i, to_float(data.get(f"cons_def_{i}_descarga"))) for i in descargas) if v is not None]
+    lecturas = [(i, v) for i, v in ((i, cons_lectura_descarga(data, i)) for i in descargas) if v is not None]
     # Solo lectura: openpyxl no carga las celdas (la plantilla abierta entera ocupaba ~190 MB); el generador solo escribe entradas.
     wb = _cargar_plantilla_informe(TEMPLATE_CONSOLIDACION, read_only=True,
                                    celdas_formula_editables={"Resultados": ("AB20", "F24", "B46", "B47", "B48")})
@@ -12075,10 +12204,8 @@ def generar_excel_consolidacion(codigo, perf_codigo, muestra, project, data, obs
     for k, (i, lectura) in enumerate(lecturas):
         ws[f"B{46 + k}"] = round(float(CONS_CARGAS[i]) * 9.8 * 10, 3)   # la misma cuenta del formato: kg del brazo × 9,8 × 10
         ws[f"D{46 + k}"] = lectura
-    final = to_float(data.get("cons_def_final"))
-    if final is None:
-        final = lecturas[-1][1] if lecturas else 0
-    ws["D49"] = final
+    final = cons_lectura_final(data)
+    ws["D49"] = final if final is not None else 0
 
     # Hoja GS: el informe de gravedad específica con los mismos datos. El encabezado lo trae por fórmula desde «Resultados».
     if "GS" in wb.sheetnames:

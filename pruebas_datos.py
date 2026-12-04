@@ -189,7 +189,7 @@ def _consolidacion():
         d[f"cons_maq_{i}"] = puntos
         d[f"cons_def_{i}_carga"] = _n(acumulada, 3)
     d["cons_cargas"] = list(range(7))   # sin la de 32 kg
-    for i, lectura in ((5, 0.98), (3, 0.86), (1, 0.72)):
+    for i, lectura in ((5, 0.98), (4, 0.92), (3, 0.86), (2, 0.79), (1, 0.72), (0, 0.66)):
         d[f"cons_def_{i}_descarga"] = _n(lectura, 3)
     d["cons_def_final"] = "0.600"
     return d
