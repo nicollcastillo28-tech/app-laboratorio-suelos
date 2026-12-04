@@ -1343,7 +1343,9 @@ CONS_METODOS = ["A", "B"]
 # Cargas del ensayo (kg en el brazo): {número con que se guardan los datos (cons_maq_N, cons_def_N_…): carga}. La de 0,25 kg es la 0 para
 # no cambiar lo ya guardado (la 1 sigue siendo 0,5 kg). Cada muestra lleva solo las que se dejen marcadas.
 CONS_CARGAS = {0: "0.25", 1: "0.5", 2: "1.0", 3: "2.0", 4: "4.0", 5: "8.0", 6: "16.0", 7: "32.0"}
-CONS_DESCARGAS_DEFECTO = [5, 3, 1]   # 8, 2 y 0,5 kg: las que trae la plantilla
+# Descargas según la carga en la que inicia la muestra: desde 0,25 kg se descarga a 8, 2 y 0,5; desde 0,5 kg, a 16, 4 y 1.
+CONS_DESCARGAS_DESDE_025 = [5, 3, 1]
+CONS_DESCARGAS_DESDE_05 = [6, 4, 2]
 CONS_MAX_DESCARGAS = 3               # la plantilla tiene tres renglones de descarga (46 a 48) y uno sin carga (49)
 # (etiqueta, clave inicial, clave final). En "Masa muestra + anillo" cada columna lleva su valor; en el resto la
 # columna final repite la inicial mientras no se digite otro valor.
@@ -11623,10 +11625,17 @@ def cons_cargas_marcadas(data):
     return [i for i in CONS_CARGAS if marcadas is None or i in marcadas]
 
 
+def cons_descargas_defecto(cargas):
+    """Descargas que corresponden a las cargas marcadas (ver CONS_DESCARGAS_DESDE_025)."""
+    return CONS_DESCARGAS_DESDE_025 if 0 in cargas or not cargas else CONS_DESCARGAS_DESDE_05
+
+
 def cons_descargas_marcadas(data):
-    """Números de las cargas a las que se descarga, de mayor a menor (8, 2 y 0,5 kg mientras no se cambien)."""
+    """Números de las cargas a las que se descarga, de mayor a menor. Mientras no se cambien a mano, las que corresponden a la carga inicial."""
     marcadas = data.get("cons_descargas")
-    return sorted((i for i in (CONS_DESCARGAS_DEFECTO if marcadas is None else marcadas) if i in CONS_CARGAS), reverse=True)
+    if marcadas is None:
+        marcadas = cons_descargas_defecto(cons_cargas_marcadas(data))
+    return sorted((i for i in marcadas if i in CONS_CARGAS), reverse=True)
 
 
 def cons_kg(i):
@@ -11856,9 +11865,18 @@ def render_consolidacion_form(data, assay_id):
         if cargas != list(CONS_CARGAS) or "cons_cargas" in data:   # solo se guarda si se cambió: abrir el ensayo no cuenta como digitar
             data["cons_cargas"] = cargas
         st.markdown("**Descarga**")
-        descargas = _cons_botones(f"cons_sel_descargas_{assay_id}", list(CONS_CARGAS)[:-1], cons_descargas_marcadas(data))
-        if sorted(descargas) != sorted(CONS_DESCARGAS_DEFECTO) or "cons_descargas" in data:
+        st.caption("Se marcan solas según la carga inicial: desde 0,25 kg → 0,5, 2 y 8; desde 0,5 kg → 1, 4 y 16. Puedes cambiarlas.")
+        automaticas = sorted(cons_descargas_defecto(cargas))
+        skey, marca = f"cons_sel_descargas_{assay_id}", f"cons_descargas_auto_{assay_id}"
+        # Al cambiar la carga inicial cambian las automáticas; si ya se habían escogido a mano, se respetan.
+        if data.get("cons_descargas") is None and st.session_state.get(skey) in (None, st.session_state.get(marca)):
+            st.session_state[skey] = automaticas
+        st.session_state[marca] = automaticas
+        descargas = _cons_botones(skey, list(CONS_CARGAS)[:-1], cons_descargas_marcadas(data))
+        if descargas != automaticas:
             data["cons_descargas"] = descargas
+        elif data.get("cons_descargas") is not None:
+            data["cons_descargas"] = None   # volvió a las automáticas: vuelven a seguir la carga inicial
         if len(descargas) > CONS_MAX_DESCARGAS:
             st.warning(f"El Excel tiene {CONS_MAX_DESCARGAS} renglones de descarga: solo saldrán las {CONS_MAX_DESCARGAS} cargas mayores.")
         if cargas and any(i >= max(cargas) for i in descargas):
