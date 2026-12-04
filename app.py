@@ -11872,15 +11872,15 @@ def render_consolidacion_form(data, assay_id):
         if data.get("cons_descargas") is None and st.session_state.get(skey) in (None, st.session_state.get(marca)):
             st.session_state[skey] = automaticas
         st.session_state[marca] = automaticas
-        descargas = _cons_botones(skey, list(CONS_CARGAS)[:-1], cons_descargas_marcadas(data))
+        descargas = _cons_botones(skey, list(CONS_CARGAS), cons_descargas_marcadas(data))
         if descargas != automaticas:
             data["cons_descargas"] = descargas
         elif data.get("cons_descargas") is not None:
             data["cons_descargas"] = None   # volvió a las automáticas: vuelven a seguir la carga inicial
         if len(descargas) > CONS_MAX_DESCARGAS:
             st.warning(f"El Excel tiene {CONS_MAX_DESCARGAS} renglones de descarga: solo saldrán las {CONS_MAX_DESCARGAS} cargas mayores.")
-        if cargas and any(i >= max(cargas) for i in descargas):
-            st.warning("Hay descargas iguales o mayores que la carga máxima marcada: esas no saldrán en el Excel.")
+        if cargas and data.get("cons_descargas") is not None and any(i > max(cargas) for i in descargas):
+            st.warning("Hay descargas mayores que la carga máxima marcada: esas no saldrán en el Excel.")
     with st.container(border=True):
         st.markdown(card_header_html("straighten", "Deformaciones (mm)"), unsafe_allow_html=True)
         st.caption("Las de descarga van al Excel. Las de carga quedan como respaldo de la bitácora: el Excel usa las lecturas de la máquina.")
@@ -12015,7 +12015,7 @@ def generar_excel_consolidacion(codigo, perf_codigo, muestra, project, data, obs
     hechas = [i for i in cons_cargas_marcadas(data) if data.get(f"cons_maq_{i}")]
     fila_de = {i: CONS_MAQ_BLOQUES[i][4] for i in CONS_CARGAS}
     maxima = max(hechas) if hechas else None
-    descargas = [i for i in cons_descargas_marcadas(data) if maxima is not None and i < maxima][:CONS_MAX_DESCARGAS]
+    descargas = [i for i in cons_descargas_marcadas(data) if maxima is not None and i <= maxima][:CONS_MAX_DESCARGAS]
     lecturas = [(i, v) for i, v in ((i, to_float(data.get(f"cons_def_{i}_descarga"))) for i in descargas) if v is not None]
     # Solo lectura: openpyxl no carga las celdas (la plantilla abierta entera ocupaba ~190 MB); el generador solo escribe entradas.
     wb = _cargar_plantilla_informe(TEMPLATE_CONSOLIDACION, read_only=True,
@@ -12130,7 +12130,8 @@ def generar_excel_consolidacion(codigo, perf_codigo, muestra, project, data, obs
     if len(filas_carga) >= 2:
         alto, siguiente = filas_carga[-1], filas_carga[-2]
         resultados["F51"] = (cc, f"ABS(H{alto}-H{siguiente})/(LOG(C{alto})-LOG(C{siguiente}))")
-    if filas_carga and filas_descarga:
+    con_cr = bool(filas_carga and lecturas and lecturas[-1][0] < maxima)
+    if con_cr:
         alto, bajo = filas_carga[-1], filas_descarga[-1]
         resultados["F52"] = (cr, f"ABS(H{alto}-H{bajo})/(LOG(C{alto})-LOG(C{bajo}))")
     sin_av = not {40, 41} <= set(filas_carga)
@@ -12139,7 +12140,7 @@ def generar_excel_consolidacion(codigo, perf_codigo, muestra, project, data, obs
 
     vaciar = [f"{c}{fila_de[i]}" for i in CONS_CARGAS if i not in hechas for c in "BCDI"]
     vaciar += [f"{c}{46 + k}" for k in range(len(lecturas), CONS_MAX_DESCARGAS) for c in "BCD"]
-    vaciar += (["F51"] if len(filas_carga) < 2 else []) + ([] if filas_carga and filas_descarga else ["F52"]) + (["F53", "F54"] if sin_av else [])
+    vaciar += (["F51"] if len(filas_carga) < 2 else []) + ([] if con_cr else ["F52"]) + (["F53", "F54"] if sin_av else [])
     return _cons_ajustar_libro(salida, vaciar, {37, 49, *filas_carga, *filas_descarga}, filas_carga[-1] if filas_carga else 37,
                                [CONS_MAQ_BLOQUES[i][3] for i in CONS_CARGAS if i not in hechas])
 
