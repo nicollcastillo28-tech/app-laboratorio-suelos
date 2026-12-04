@@ -14327,7 +14327,7 @@ def generar_excel_desgaste_angeles(codigo, perf_codigo, muestra, project, data, 
     c["M9"] = project.get("anio", "") if project else ""
     perf = get_perforacion(codigo, perf_codigo)
     c["D12"] = TIPO_PERFORACION_EXCEL.get(perf["tipo"], "") if perf else ""
-    c["F12"] = perf_para_encabezado(perf_codigo, muestra, perf_codigo)
+    c["E12"] = perf_para_encabezado(perf_codigo, muestra, perf_codigo)
     c["H12"] = muestra_para_encabezado(perf_codigo, muestra)
     c["K12"] = to_float(muestra.get("profundidad_de"))
     c["M12"] = to_float(muestra.get("profundidad_hasta"))
