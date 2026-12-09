@@ -1247,31 +1247,27 @@ EQUIPO_LIST = [
 
 # Equipos reales de laboratorio con su código interno, tal como aparecen en el formato físico
 # "EQUIPOS UTILIZADOS" para el ensayo de Granulometría (incluye el lavado por Tamiz No. 200).
-EQUIPO_GRANULOMETRIA = [
-    "Balanza GDA-E-010", "Balanza GDA-E-011", "Balanza GDA-E-012",
-    "Horno GDA-E-007", "Horno GDA-E-404",
-    "Tamiz de lavado GDA-E-", "Serie de tamices GDA-E-030 a GDA-E-045",
-]
+# Balanzas y hornos del inventario (GDA-FL-027) que se pueden usar en cualquier ensayo: se escoge una de cada tipo. La balanza GDA-E-010 está
+# fuera de servicio (la reemplaza la GDA-E-410, igual a ella): ya no se ofrece, pero un ensayo guardado con ella la sigue mostrando.
+_BALANZAS_LAB = ["Balanza GDA-E-011", "Balanza GDA-E-012", "Balanza GDA-E-410"]
+_HORNOS_LAB = ["Horno GDA-E-007", "Horno GDA-E-404"]
+EQUIPO_GRANULOMETRIA = _BALANZAS_LAB + _HORNOS_LAB + ["Tamiz de lavado GDA-E-000", "Serie de tamices GDA-E-030 a GDA-E-045"]
 
 # Equipos reales usados en el ensayo de Contenido de Humedad Natural.
-EQUIPO_HUMEDAD = ["Balanza GDA-E-010", "Balanza GDA-E-011", "Balanza GDA-E-014", "Horno GDA-E-007", "Horno GDA-E-404"]
+EQUIPO_HUMEDAD = _BALANZAS_LAB + _HORNOS_LAB
 
 # Método del ensayo de humedad (INV E-122), tal como aparece en la plantilla oficial (celda C28).
 METODO_HUMEDAD = ["Método A", "Método B"]
 
 # Equipos reales usados en el ensayo de Límites de Atterberg (Líquido + Plástico).
-EQUIPO_LIMITES = [
-    "Balanza GDA-E-012", "Balanza GDA-E-011", "Balanza GDA-E-010",
-    "Cazuela Casagrande GDA-E-081", "Cazuela Casagrande GDA-E-060", "Cazuela Casagrande GDA-E-400",
-    "Horno GDA-E-404", "Horno GDA-E-007", "Tamiz No. 40 GDA-E-054",
-]
+EQUIPO_LIMITES = _BALANZAS_LAB + ["Cazuela Casagrande GDA-E-060", "Cazuela Casagrande GDA-E-061", "Cazuela Casagrande GDA-E-062",
+                                "Cazuela Casagrande GDA-E-400"] + _HORNOS_LAB + ["Tamiz No. 40 GDA-E-054", "Vidrio esmerilado GDA-E-081"]
 
 # Equipos reales usados en el ensayo de Peso Unitario Parafinado.
-EQUIPO_MASA_UNITARIA = ["Balanza GDA-E-011", "Termómetro GDA-E-126"]
+EQUIPO_MASA_UNITARIA = _BALANZAS_LAB + ["Termómetro GDA-E-126"]
 # Peso unitario Método B (bitácora GDA-FLC-029 y plantilla GDA-FLC-030 — por volumen conocido: altura y diámetro
 # de la muestra, en vez de parafinado).
-EQUIPO_MASA_UNITARIA_B = ["Balanza GDA-E-010", "Balanza GDA-E-011", "Horno GDA-E-007", "Horno GDA-E-404",
-                         "Calibrador pie de rey GDA-E-110"]
+EQUIPO_MASA_UNITARIA_B = _BALANZAS_LAB + _HORNOS_LAB + ["Calibrador pie de rey GDA-E-110"]
 MUB_HUMEDAD_FILAS = [
     ("mub_hum_recipiente", "Recipiente No."), ("mub_hum_humedo", "Masa muestra húmeda + recipiente (g)"),
     ("mub_hum_seco_17", "Masa suelo seco + recipiente (g) (17 horas)"), ("mub_hum_seco_18", "Masa suelo seco + recipiente (g) (18 horas)"),
@@ -1288,26 +1284,22 @@ MU_HUMEDAD_FILAS = [
 
 # Equipos reales del CBR (INV E-148 / ASTM D1883), tal como aparecen en el formato físico
 # "EQUIPOS UTILIZADOS", en el mismo orden (fila por fila).
-EQUIPO_CBR = [
-    "Horno GDA-E-007", "Balanza GDA-E-010", "Martillo GDA-E-387", "Tamiz N°4 GDA-E-038",
-    "Horno GDA-E-404", "Balanza GDA-E-011", "Martillo GDA-E-111", "Tamiz 3/8\" GDA-E-037",
-    "Pie de rey GDA-E-110", "Balanza GDA-E-012", "Celda de carga GDA-E-016", "Tamiz 3/4\" GDA-E-035",
-    "Máquina MULT GDA-E-008", "Deformímetro GDA-E-086", "Celda de carga GDA-E-017",
-]
+EQUIPO_CBR = _HORNOS_LAB + _BALANZAS_LAB + ["Martillo GDA-E-387", "Martillo GDA-E-111", "Compactador automático GDA-E-413", "Tamiz N°4 GDA-E-038",
+                                  "Tamiz 3/8\" GDA-E-037", "Tamiz 3/4\" GDA-E-035", "Pie de rey GDA-E-110", "Máquina MULT GDA-E-008",
+                                  "Celda de carga GDA-E-016", "Celda de carga GDA-E-017", "Pistón CBR GDA-E-018", "Deformímetro GDA-E-066"]
 
 # Equipos usados en Corte Directo (INV E-154), leídos del formato físico en papel que se llena a
 # mano — todavía no hay una plantilla de Excel oficial conectada a este ensayo (ver
 # render_corte_directo_form), así que estos campos pueden necesitar ajuste cuando se consiga esa
 # plantilla, igual que le pasó a CBR con su primera versión armada solo a partir de una captura.
-EQUIPO_CORTE_DIRECTO = ["Balanza GDA-E-010", "Balanza GDA-E-011", "Horno GDA-E-007",
-                        "Horno GDA-E-404", "Máquina de corte GDA-E-001", "Máquina de corte GDA-E-002"]
-EQUIPO_CORTE_HUMEDAD = ["Balanza GDA-E-010", "Balanza GDA-E-011", "Horno GDA-E-007", "Horno GDA-E-404"]
+EQUIPO_CORTE_DIRECTO = _BALANZAS_LAB + _HORNOS_LAB + ["Máquina de corte GDA-E-001", "Máquina de corte GDA-E-002"]
+EQUIPO_CORTE_HUMEDAD = _BALANZAS_LAB + _HORNOS_LAB
 
 # Proctor (INV E-141 / E-142) — bitácora GDA-FL-008, que comparte hoja con el CBR. Solo los equipos
 # que se usan en el Proctor (se dejan fuera los del CBR: celdas de carga, máquina MULT, deformímetro).
-EQUIPO_PROCTOR = ["Horno GDA-E-007", "Horno GDA-E-404", "Balanza GDA-E-010", "Balanza GDA-E-011", "Balanza GDA-E-012",
-                  "Martillo GDA-E-387", "Martillo GDA-E-111", "Tamiz N°4 GDA-E-038", "Tamiz 3/8\" GDA-E-037",
-                  "Tamiz 3/4\" GDA-E-035", "Pie de rey GDA-E-110"]
+EQUIPO_PROCTOR = _HORNOS_LAB + _BALANZAS_LAB + ["Martillo GDA-E-387", "Martillo GDA-E-111", "Compactador automático GDA-E-413",
+                                   "Molde Proctor GDA-E-104", "Molde Proctor 4\" GDA-E-386", "Tamiz N°4 GDA-E-038",
+                                   "Tamiz 3/8\" GDA-E-037", "Tamiz 3/4\" GDA-E-035", "Pie de rey GDA-E-110"]
 # CBR de suelos compactados que va junto al Proctor (lado derecho de la bitácora GDA-FL-008 y de la
 # plantilla GDA-FLC-002): 3 moldes de 10, 25 y 56 golpes. Es un CBR APARTE del ensayo "CBR"
 # (inalterado, plantilla GDA-FLC-013) — sus datos viven dentro del ensayo de Proctor.
@@ -1360,7 +1352,7 @@ MO_METODOS = ["A", "B"]
 MO_TEMPERATURAS = ["110 °C", "60 °C"]
 # Equipos del ensayo de pérdida por ignición (la plantilla GDA-FLC-003 no trae casillas para ellos; se registran en la app y son obligatorios para
 # enviar a revisión). Balanzas y hornos como en los demás ensayos; falta completar el código de la mufla.
-EQUIPO_MATERIA_ORGANICA = ["Balanza GDA-E-010", "Balanza GDA-E-011", "Balanza GDA-E-012", "Horno GDA-E-007", "Horno GDA-E-404", "Mufla GDA-E-"]
+EQUIPO_MATERIA_ORGANICA = _BALANZAS_LAB + _HORNOS_LAB + ["Mufla GDA-E-403"]
 MO_CAMPOS = [
     ("mo_masa_crisol_seco", "Masa del crisol + muestra de suelo seco (g)"),
     ("mo_masa_crisol_ignicion", "Masa del crisol + muestra de suelo después de ignición (g)"),
@@ -1418,7 +1410,7 @@ CONS_MAQ_BLOQUES = {0: ("0,25 kg", "B", "C", "0.25 kg", 38), 1: ("0,5 kg", "E", 
 CONS_TIEMPOS_MIN = [0, 0.1, 0.25, 0.5, 1, 2, 3, 4, 6, 9, 12, 16, 25, 36, 49, 64, 81, 100, 120, 144, 169, 196, 225, 256, 289, 324, 361,
                     400, 441, 484, 1440]
 CONS_CONSOLIDOMETROS = ["", "GDA-E-003", "GDA-E-004", "GDA-E-005", "GDA-E-006", "GDA-E-393", "GDA-E-394"]
-EQUIPO_CONSOLIDACION = ["Balanza GDA-E-010", "Balanza GDA-E-011", "Termómetro GDA-E-126", "Horno GDA-E-007", "Horno GDA-E-404"]
+EQUIPO_CONSOLIDACION = _BALANZAS_LAB + ["Termómetro GDA-E-126"] + _HORNOS_LAB
 # Calibración de los picnómetros (hoja Resultados de la plantilla): masa del picnómetro lleno de agua
 # = a·T + b, con T en °C.
 CONS_PIC_CALIBRACION = {1: (-0.1428, 688.64), 2: (-0.1158, 694.37), 3: (-0.0614, 349.31),
@@ -1436,8 +1428,8 @@ CI_HUMEDAD_FILAS = [
     ("ci_hum_seco_17", "Masa suelo seco + recipiente (g) (17 horas)"), ("ci_hum_seco_18", "Masa suelo seco + recipiente (g) (18 horas)"),
     ("ci_hum_seco_19", "Masa suelo seco + recipiente (g) (19 horas)"), ("ci_hum_masa_rec", "Masa del recipiente (g)"),
 ]
-EQUIPO_COMPRESION_INCONFINADA = ["Balanza GDA-E-010", "Balanza GDA-E-011", "Máquina multiusos GDA-E-008", "Máquina manual GDA-E-014",
-                                 "Horno GDA-E-007", "Horno GDA-E-404", "Pie de rey GDA-E-028"]
+EQUIPO_COMPRESION_INCONFINADA = _BALANZAS_LAB + _HORNOS_LAB + ["Máquina multiusos GDA-E-008", "Máquina manual GDA-E-014", "Pie de rey GDA-E-110",
+                                                    "Celda de carga GDA-E-016", "Celda de carga GDA-E-017", "Celda de carga GDA-E-022"]
 PROCTOR_METODOS = ["A", "B", "C"]
 PROCTOR_TAMICES = ["", "3/4\"", "3/8\"", "No. 4"]
 PROCTOR_TAMIZ_EXCEL = {"3/4\"": "¾ \"", "3/8\"": "⅜ \"", "No. 4": "N.4"}  # lista desplegable de L25
@@ -1463,7 +1455,7 @@ PROCTOR_HUMEDAD_FILAS = [
     ("hum_seco_18h", "Masa recipiente + muestra seca (g) (18 horas)"), ("hum_seco_19h", "Masa recipiente + muestra seca (g) (19 horas)"),
     ("hum_masa_recipiente", "Masa del recipiente (g)"),
 ]
-EQUIPO_CORTE_GRAVEDAD = ["Balanza GDA-E-010", "Balanza GDA-E-011", "Termómetro GDA-E-126", "Baño de María GDA-E-009"]
+EQUIPO_CORTE_GRAVEDAD = _BALANZAS_LAB + ["Termómetro GDA-E-126", "Baño de María GDA-E-009"]
 # Calibración de los picnómetros del Corte directo, tal como la trae la plantilla GDA-FLC-007 (FORMATO1!C114:H116): masa del picnómetro
 # + agua a la temperatura del ensayo = a·T + b. La plantilla calcula con esto la «Masa Picnómetro + agua» (D26 = HLOOKUP del picnómetro de D23).
 CORTE_PIC_CALIBRACION = {1: (-0.1428, 688.64), 2: (-0.1158, 694.37), 3: (-0.0614, 349.31), 4: (-0.0655, 344.51),
@@ -1491,8 +1483,8 @@ CORTE_GRAVEDAD_CAMPOS = [
 
 # Gravedad Específica — dos bloques en la bitácora GDA-FL-019 (versión 03): la que pasa el tamiz No. 4 (finos,
 # con picnómetro) y la que lo retiene (gruesos, material sumergido). Los equipos son los que trae impresos cada bloque.
-EQUIPO_GESP_FINOS = ["Balanza GDA-E-010", "Horno GDA-E-007", "Termómetro GDA-E-116"]
-EQUIPO_GESP_GRUESOS = ["Balanza GDA-E-012", "Horno GDA-E-007", "Horno GDA-E-404"]
+EQUIPO_GESP_FINOS = _BALANZAS_LAB + _HORNOS_LAB + ["Termómetro GDA-E-126", "Picnómetro GDA-E-027", "Picnómetro GDA-E-028", "Picnómetro GDA-E-029"]
+EQUIPO_GESP_GRUESOS = _BALANZAS_LAB + _HORNOS_LAB + ["Termómetro GDA-E-126", "Canasta GDA-E-058"]
 GESP_OPCIONES = ["Pasa el tamiz No. 4 (finos)", "Retiene el tamiz No. 4 (gruesos)", "Ambos",
                  "Arcillas y limos (INV E-128)"]
 GESP_ARCILLA_CAMPOS = [
@@ -10282,6 +10274,9 @@ def equipos_selector(skey, lista, actuales):
     redibuja esta lista (fragmento), sin recargar la página. `skey` debe ser único por ensayo y lista (así no se arrastra la selección de otro
     ensayo). Devuelve la lista seleccionada, en el orden de `lista` (el valor solo llega a quien la llama cuando la página entera se redibuja,
     p. ej. al guardar; mientras tanto la selección vive en st.session_state[skey])."""
+    # Un equipo que el ensayo ya tenía guardado y que salió de la lista (p. ej. la balanza 010, fuera de servicio) se sigue mostrando: así un
+    # ensayo viejo no pierde el equipo con el que se hizo.
+    lista = list(lista) + [e for e in (actuales or []) if e not in lista]
     if skey not in st.session_state:
         st.session_state[skey] = [e for e in lista if e in set(actuales or [])]
     elegidos = set(st.session_state[skey])
@@ -12828,8 +12823,7 @@ ROCA_HUMEDAD_FILAS = [
     ("roca_hum_seco_17", "Masa suelo seco + recipiente (g) (17 horas)"), ("roca_hum_seco_18", "Masa suelo seco + recipiente (g) (18 horas)"),
     ("roca_hum_seco_19", "Masa suelo seco + recipiente (g) (19 horas)"), ("roca_hum_masa_rec", "Masa del recipiente (g)"),
 ]
-EQUIPO_COMPRESION_ROCA = ["Balanza GDA-E-010", "Balanza GDA-E-011", "Máquina de compresión GDA-E-008",
-                          "Máquina de compresión GDA-E-014", "Pie de rey GDA-E-110", "Horno GDA-E-007", "Horno GDA-E-404"]
+EQUIPO_COMPRESION_ROCA = _BALANZAS_LAB + _HORNOS_LAB + ["Máquina de compresión GDA-E-008", "Máquina de compresión GDA-E-014", "Pie de rey GDA-E-110"]
 
 
 def _roca_promedio(data, prefijo):
@@ -13071,8 +13065,8 @@ CP_HUMEDAD_FILAS = [
     ("cp_hum_seco_14", "Masa suelo seco + recipiente (g) (14 horas)"), ("cp_hum_seco_15", "Masa suelo seco + recipiente (g) (15 horas)"),
     ("cp_hum_seco_16", "Masa suelo seco + recipiente (g) (16 horas)"), ("cp_hum_masa_rec", "Masa del recipiente (g)"),
 ]
-EQUIPO_CARGA_PUNTUAL = ["Balanza GDA-E-010", "Balanza GDA-E-011", "Horno GDA-E-007", "Acople carga puntual GDA-E-021",
-                        "Pie de rey GDA-E-110", "Celda de carga GDA-E-016", "Celda de carga GDA-E-017", "Máquina multiusos GDA-E-008"]
+EQUIPO_CARGA_PUNTUAL = _BALANZAS_LAB + _HORNOS_LAB + ["Máquina multiusos GDA-E-008", "Acople carga puntual GDA-E-021", "Celda de carga GDA-E-016",
+                                              "Celda de carga GDA-E-017", "Pie de rey GDA-E-110"]
 CP_SENTIDO_LABEL = {"DIAMETRAL": "Diametral", "AXIAL": "Axial", "BLOQUE": "Bloque", "IRREGULAR": "Irregular"}
 # Etiquetas cortas para la cuadrícula del formulario (la lectura de solo lectura sigue usando las descriptivas
 # de CP_HUMEDAD_FILAS, que no se tocan).
@@ -13613,8 +13607,7 @@ SULF_FINO_FILAS = [("Menor de N°100", 29), ("N°50 a N°100", 30), ("N°30 a N�
 SULF_SOLUCIONES = ["Sulfato de sodio", "Sulfato de magnesio"]
 # No hay bitácora física para confirmar los códigos exactos — se usa la misma balanza/horno/tamices que
 # Granulometría más lo propio de la inmersión en sulfato; corregir si no coincide con los equipos reales.
-EQUIPO_SOLIDEZ_SULFATOS = ["Balanza GDA-E-010", "Balanza GDA-E-011", "Balanza GDA-E-012", "Horno GDA-E-007",
-                           "Horno GDA-E-404", "Serie de tamices GDA-E-030 a GDA-E-045", "Recipientes de inmersión"]
+EQUIPO_SOLIDEZ_SULFATOS = _BALANZAS_LAB + _HORNOS_LAB + ["Serie de tamices GDA-E-030 a GDA-E-045", "Recipientes de inmersión"]
 
 
 def _sulf_gradacion(data):
@@ -13833,8 +13826,7 @@ TER_FRACCIONES = [
 ]
 # No hay bitácora física para confirmar los códigos exactos — se usa la misma balanza/horno/tamices
 # que Granulometría/Solidez en Sulfatos; corregir si no coincide con los equipos reales.
-EQUIPO_TERRONES_ARCILLA = ["Balanza GDA-E-010", "Balanza GDA-E-011", "Balanza GDA-E-012", "Horno GDA-E-007",
-                           "Horno GDA-E-404", "Serie de tamices GDA-E-030 a GDA-E-045", "Recipientes de lavado"]
+EQUIPO_TERRONES_ARCILLA = _BALANZAS_LAB + _HORNOS_LAB + ["Serie de tamices GDA-E-030 a GDA-E-045", "Recipientes de lavado"]
 
 
 def _ter_gradacion(data):
@@ -13988,8 +13980,7 @@ AA_PRIMERA_FILA = {"alar": 21, "apla": 37}   # primera fila de cada tabla en la 
 AA_TITULOS = {"alar": ("Índice de alargamiento", "Masa de las partículas alargadas (g)", "alargadas"),
               "apla": ("Índice de aplanamiento", "Masa de las partículas aplanadas (g)", "aplanadas")}
 # Equipos que lista la bitácora GDA-FL-046. El código de los tamices viene como "GDA-E-000" (sin asignar) en el formato.
-EQUIPO_ALARGAMIENTO_APLANAMIENTO = ["Balanza GDA-E-011", "Balanza GDA-E-010", "Balanza GDA-E-407", "Horno GDA-E-007", "Horno GDA-E-404",
-                                     "Serie de tamices GDA-E-000", "Equipo de alargamiento GDA-E-401", "Equipo de aplanamiento GDA-E-402"]
+EQUIPO_ALARGAMIENTO_APLANAMIENTO = _BALANZAS_LAB + _HORNOS_LAB + ["Serie de tamices GDA-E-030 a GDA-E-045", "Equipo de alargamiento GDA-E-401", "Equipo de aplanamiento GDA-E-402"]
 # Código que va en el "Informe ID" (celda K10 de la plantilla: "DIGITAR CODIGO ENSAYO").
 AA_CODIGO_INFORME = "026"   # el código de ensayo es el número del formato (GDA-FLC-026)
 
@@ -14096,7 +14087,7 @@ def generar_excel_alargamiento_aplanamiento(codigo, perf_codigo, muestra, projec
 # porcentajes dividida por 4: en la descarga se corrigen (ver generar_excel_caras_fracturadas).
 # ════════════════════════════════════════════════════════════════════
 CF_TAMICES = [('3"', 19), ('2 1/2"', 20), ('2"', 21), ('1 1/2"', 22), ('1"', 23), ('3/4"', 24), ('1/2"', 25), ('3/8"', 26)]
-EQUIPO_CARAS_FRACTURADAS = ["Balanza GDA-E-012", "Balanza GDA-E-011", "Horno GDA-E-007", "Horno GDA-E-404"]   # los de la bitácora GDA-FL-022
+EQUIPO_CARAS_FRACTURADAS = _BALANZAS_LAB + _HORNOS_LAB + ["Serie de tamices GDA-E-030 a GDA-E-045"]   # los de la bitácora GDA-FL-022
 CF_CODIGO_INFORME = "032"   # va en M12 («CÓDIGO ENSAYO»): el número del formato (GDA-FLC-032), entra en el «Informe ID»
 
 
@@ -14217,9 +14208,9 @@ LAM_METODO_TEXTO = {clave: texto for clave, texto, _celda, _curva in LAM_METODOS
 LAM_TIEMPOS = (0, 1, 3, 6, 12, 30, 60, 90, 120)   # minutos; filas 36 a 44 del informe
 LAM_CAMPOS_ANILLO = [("lam_diametro", "Diámetro del anillo (cm)"), ("lam_altura", "Altura del anillo (cm)"), ("lam_masa_anillo", "Masa del anillo (g)")]
 LAM_CAMPOS_MUESTRA = [("lam_masa_inicial", "Masa del anillo + muestra inicial (g)")]
-EQUIPO_EXPANSION_LAMBE = ["Balanza GDA-E-011", "Balanza GDA-E-010", "Horno GDA-E-007", "Horno GDA-E-404", "Martillo de compactación GDA-E-387",
-                          "Tamiz No. 10 GDA-E-057", "Pie de rey GDA-E-110", "Celda de carga GDA-E-022", "Cámara de Lambe GDA-E-388",
-                          "Deformímetro GDA-E-014"]   # los de la bitácora GDA-FL-026
+EQUIPO_EXPANSION_LAMBE = _BALANZAS_LAB + _HORNOS_LAB + ["Martillo de compactación GDA-E-387", "Tamiz No. 10 GDA-E-057", "Pie de rey GDA-E-110",
+                                           "Máquina Multiensayos Lambe GDA-E-008", "Celda de carga GDA-E-022", "Cámara de Lambe GDA-E-388",
+                                           "Vástago Lambe GDA-E-389", "Deformímetro GDA-E-014"]   # los de la bitácora GDA-FL-026 y el inventario
 LAM_GRADOS = ((2, "NO CRÍTICO"), (4, "MARGINAL"), (6, "CRÍTICO"), (10, "MUY CRÍTICO"))   # los mismos cortes de la celda L35
 
 
@@ -14471,8 +14462,7 @@ DG_GRADACIONES = {
     "2": ("INV E-219-13", 12, 1000, 10000, 75, [('2"', '1 1/2"', "5000 ± 50"), ('1 1/2"', '1"', "5000 ± 25")]),
     "3": ("INV E-219-13", 12, 1000, 10000, 50, [('1 1/2"', '1"', "5000 ± 25"), ('1"', '3/4"', "5000 ± 25")]),
 }
-EQUIPO_DESGASTE_ANGELES = ["Balanza GDA-E-012", "Balanza GDA-E-011", "Horno GDA-E-007", "Horno GDA-E-404", "Máquina de Los Ángeles",
-                           "Esferas de acero", "Tamiz No. 12"]
+EQUIPO_DESGASTE_ANGELES = _BALANZAS_LAB + _HORNOS_LAB + ["Máquina de Los Ángeles", "Esferas de acero", "Tamiz No. 12"]
 # prueba -> columnas del informe para (esferas, revoluciones y gradación, masas). Las filas 21 y 22 de N1 no están combinadas: van en la
 # columna del medio (F) para que queden centradas bajo el título.
 DG_PRUEBAS = ((1, "E", "F", "E"), (2, "H", "H", "H"), (3, "I", "I", "I"))
@@ -14640,7 +14630,7 @@ COL_ETAPAS = {4: ("4 kg", "B", "C", 42), 8: ("8 kg ", "E", "F", 43), 16: ("16 kg
 COL_METODOS = ["A", "B"]
 COL_CONDICIONES = ["HUMEDAD NATURAL", "HUMEDAD OPTIMA"]
 COL_EQUIPOS_ENSAYO = ["", "EQUIPO 1", "EQUIPO 2", "EQUIPO 3", "EQUIPO 4", "EQUIPO 5", "EQUIPO 6"]   # la lista desplegable de K48
-EQUIPO_COLAPSO = ["Balanza GDA-E-011", "Balanza GDA-E-012", "Balanza GDA-E-410", "Horno GDA-E-007", "Horno GDA-E-404"]   # la 010 está fuera de servicio
+EQUIPO_COLAPSO = _BALANZAS_LAB + _HORNOS_LAB + ["Pie de rey GDA-E-110"]
 COL_HUMEDAD_FILAS = [
     ("recipiente", "Recipiente No."), ("humedo", "Masa muestra húmeda + recipiente (g)"),
     ("seco_17", "Masa suelo seco + recipiente (g) (17 horas)"), ("seco_18", "Masa suelo seco + recipiente (g) (18 horas)"),
