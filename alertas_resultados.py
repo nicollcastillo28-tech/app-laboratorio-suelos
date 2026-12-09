@@ -514,6 +514,28 @@ def _consolidacion(v, material, ctx):
     return out
 
 
+def _colapso(v, material, ctx):
+    """Chequeos de la muestra (como en Consolidación) y del resultado: Ic negativo (la muestra se hinchó al inundarse) o desmedido."""
+    out = alertas_gs(v.get("gs"), material)
+    out += alertas_humedad(v.get("w_i"), material, ctx, "Humedad inicial")
+    e0 = v.get("e0")
+    for clave, nombre in (("sr", "inicial"), ("sr_fin", "final")):
+        sr = v.get(clave)
+        if _num(sr) and sr > 105:
+            out.append(_a("alto", f"Saturación {nombre} = {_f(sr, 0)} % (>100 %). Revisa masas, dimensiones del anillo y Gs.", "fisica"))
+    if _num(e0) and e0 <= 0:
+        out.append(_a("alto", "Relación de vacíos inicial ≤ 0. Revisa masas, dimensiones del anillo y Gs.", "fisica"))
+    elif _num(e0) and e0 > 4 and material != "organico":
+        out.append(_a("revisar", f"Relación de vacíos inicial = {_f(e0, 2)} es muy alta para un suelo inorgánico.", "fisica"))
+    ic = v.get("ic")
+    if _num(ic) and ic < 0:
+        out.append(_a("revisar", f"Potencial de colapso negativo (Ic = {_f(ic, 2)} %): la muestra se deformó menos después de inundar que antes. "
+                                 "Revisa las lecturas de la etapa seca y de la máquina.", "fisica"))
+    elif _num(ic) and ic > 30:
+        out.append(_a("revisar", f"Potencial de colapso Ic = {_f(ic, 1)} % es muy alto: verifica las lecturas (¿mm?) y la altura inicial.", "fisica"))
+    return out
+
+
 def _compresion_inconfinada(v, material, ctx):
     out = []
     qu = v.get("qu_kpa")
@@ -682,6 +704,7 @@ def _caras_fracturadas(v, material, ctx):
 _REGLAS = {
     "caras-fracturadas": _caras_fracturadas,
     "expansion-lambe": _expansion_lambe,
+    "colapso": _colapso,
     "desgaste-angeles": _desgaste_angeles,
     "alargamiento-aplanamiento": _alargamiento_aplanamiento,
     "humedad": _humedad, "limites": _limites, "granulometria": _granulometria, "pasa200": _granulometria,

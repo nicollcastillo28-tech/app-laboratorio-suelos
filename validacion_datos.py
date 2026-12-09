@@ -30,6 +30,7 @@ RANGOS = [
     (r"(_temp|_temperatura|_temp_ini|_temp_fin|_temp_inicial|_temp_final|_temp_agua)$", 5, 45, False, "temperatura del ensayo (°C)"),
     (r"(pct_retenido|sobretamano_pct)$", 0, 100, False, "porcentaje"),
     (r"^corte_hum_(inicial|final)$", 0, 500, False, "humedad (%)"),
+    (r"^col_gs$", 1.5, 4.0, False, "gravedad específica (lo normal: 2.4 a 2.9)"),
 ]
 _RANGOS = [(re.compile(p), mn, mx, ent, que) for p, mn, mx, ent, que in RANGOS]
 
@@ -77,6 +78,7 @@ def _triplos():
         yield f"{p}_hum_humedo", rf"^{p}_hum_seco_\d+$", f"{p}_hum_masa_rec"
     for t in ("ini", "fin"):
         yield f"cons_{t}_humedo", rf"^cons_{t}_seco_\d+$", f"cons_{t}_recipiente_masa"
+        yield f"col_{t}_humedo", rf"^col_{t}_seco_\d+$", f"col_{t}_recipiente_masa"
     for i in range(1, 4):
         for t in ("inicial", "final"):
             yield f"corte_m{i}_hum_masa_humedo_{t}", rf"^corte_m{i}_hum_seco_\d+h_{t}$", f"corte_m{i}_hum_masa_recipiente_{t}"

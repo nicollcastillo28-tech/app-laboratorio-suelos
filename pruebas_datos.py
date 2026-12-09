@@ -299,6 +299,25 @@ def _expansion_lambe():
     return d
 
 
+def _colapso():
+    """Arcilla de ~51 g secos con colapso ~3 %: lecturas acumuladas de la etapa seca y tres escalones inundados de la máquina."""
+    d = {"col_metodo": "A", "col_condicion": "HUMEDAD NATURAL", "col_equipo": "EQUIPO 1", "col_diametro": "6.35", "col_altura": "2.00",
+         "col_masa_anillo": "52.00", "col_gs": "2.68", "col_def_1": "0.040", "col_def_2": "0.090", "col_def_3": "0.170", "col_def_4": "0.300"}
+    d["col_masa_ini"] = "113.50"
+    d["col_masa_fin"] = "117.20"
+    for pref, w in (("ini", 24.0), ("fin", 27.0)):
+        d[f"col_{pref}_recipiente"] = f"C-{pref[0]}"
+        d[f"col_{pref}_recipiente_masa"] = "20.00"
+        d[f"col_{pref}_humedo"] = _n(20.0 + 60.0 * (1 + w / 100))
+        for h in (17, 18, 19):
+            d[f"col_{pref}_seco_{h}"] = "80.00"
+    tiempos = [0, 6, 15, 30, 60, 120, 240, 480, 900, 1800, 3600, 7200]
+    for kg, (base, total) in ((4, (0.30, 0.90)), (8, (0.90, 1.05)), (16, (1.05, 1.22))):
+        d[f"col_maq_{kg}"] = [[float(t), round(base + (total - base) * (1 - math.exp(-t / 1200.0)), 4)] for t in tiempos]
+    d.update({"col_raiz_4": "3.0", "col_raiz_8": "2.5", "col_raiz_16": "2.5"})
+    return d
+
+
 def _desgaste_angeles():
     d = {"dg_norma": "INV E-218-13"}
     for i, p2 in enumerate((3780, 3760, 3790), start=1):
@@ -314,6 +333,7 @@ _GENERADORES = {
     "carga-puntual": _carga_puntual, "solidez-sulfatos": _solidez_sulfatos, "terrones-arcilla": _terrones_arcilla,
     "alargamiento-aplanamiento": _alargamiento_aplanamiento, "caras-fracturadas": _caras_fracturadas,
     "expansion-lambe": _expansion_lambe,
+    "colapso": _colapso,
     "desgaste-angeles": _desgaste_angeles,
 }
 

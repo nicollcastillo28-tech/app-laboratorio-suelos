@@ -161,6 +161,7 @@ TEMPLATE_ALARGAMIENTO_APLANAMIENTO = os.path.join(BASE_DIR, "templates", "GDA-FL
 TEMPLATE_CARAS_FRACTURADAS = os.path.join(BASE_DIR, "templates", "GDA-FLC-032_caras_fracturadas.xlsx")
 TEMPLATE_EXPANSION_LAMBE = os.path.join(BASE_DIR, "templates", "GDA-FLC-024_expansion_lambe.xlsx")
 TEMPLATE_DESGASTE_ANGELES = os.path.join(BASE_DIR, "templates", "GDA-FLC-044_desgaste_los_angeles.xlsx")
+TEMPLATE_COLAPSO = os.path.join(BASE_DIR, "templates", "GDA-FLC-040_potencial_colapso.xlsx")
 TEMPLATE_VERIFICACION_BALANZAS = os.path.join(BASE_DIR, "templates", "GDA-FL-029_verificacion_balanzas.xlsx")
 
 ROLE_LABELS = {"jefe": "Jefe de Laboratorio", "laboratorista": "Laboratorista", "ingeniero": "Director Técnico"}
@@ -1135,7 +1136,7 @@ SIEVES = [
     ("s_60", "No. 60", "0.25", "E32"), ("s_100", "No. 100", "0.149", "E33"), ("s_200", "No. 200", "0.075", "E34"),
 ]
 
-ASSAY_LABELS = {"granulometria": "Granulometría", "humedad": "Contenido de humedad", "masa-unitaria": "Peso unitario", "limites": "Límites de Atterberg", "pasa200": "Pasa 200", "cbr": "CBR", "corte-directo": "Corte Directo", "gravedad-especifica": "Gravedad específica", "proctor": "Proctor", "materia-organica": "Materia orgánica", "limite-contraccion": "Límite de contracción", "consolidacion": "Consolidación", "compresion-inconfinada": "Compresión inconfinada", "compresion-roca": "Compresión en roca", "carga-puntual": "Carga puntual", "solidez-sulfatos": "Solidez en sulfatos", "terrones-arcilla": "Terrones de arcilla", "alargamiento-aplanamiento": "Alargamiento y aplanamiento", "caras-fracturadas": "Caras fracturadas", "expansion-lambe": "Expansión Lambe", "desgaste-angeles": "Desgaste Los Ángeles"}
+ASSAY_LABELS = {"granulometria": "Granulometría", "humedad": "Contenido de humedad", "masa-unitaria": "Peso unitario", "limites": "Límites de Atterberg", "pasa200": "Pasa 200", "cbr": "CBR", "corte-directo": "Corte Directo", "gravedad-especifica": "Gravedad específica", "proctor": "Proctor", "materia-organica": "Materia orgánica", "limite-contraccion": "Límite de contracción", "consolidacion": "Consolidación", "compresion-inconfinada": "Compresión inconfinada", "compresion-roca": "Compresión en roca", "carga-puntual": "Carga puntual", "solidez-sulfatos": "Solidez en sulfatos", "terrones-arcilla": "Terrones de arcilla", "alargamiento-aplanamiento": "Alargamiento y aplanamiento", "caras-fracturadas": "Caras fracturadas", "expansion-lambe": "Expansión Lambe", "desgaste-angeles": "Desgaste Los Ángeles", "colapso": "Potencial de colapso"}
 # Título oficial de cada ensayo, tal como está en el encabezado de su plantilla de Excel (los mismos nombres y normas), para mostrarlo en la
 # pantalla del ensayo y que no diga solo "CBR". Los ensayos que cambian de título según lo que se elige adentro (método, norma, tipo de gravedad
 # específica) se resuelven en titulo_oficial_ensayo.
@@ -1161,6 +1162,7 @@ TITULOS_ENSAYO = {
     "caras-fracturadas": "PORCENTAJE DE PARTÍCULAS FRACTURADAS EN UN AGREGADO GRUESO INV E – 227 – 13",
     "expansion-lambe": "DETERMINACIÓN DEL POTENCIAL DE CAMBIO VOLUMÉTRICO DE UN SUELO EMPLEANDO EL APARATO DE LAMBE INV E – 120 – 13",
     "desgaste-angeles": "RESISTENCIA A LA DEGRADACIÓN DE LOS AGREGADOS POR MEDIO DE LA MÁQUINA DE LOS ÁNGELES INV E – 218 – 13 / E – 219 – 13",
+    "colapso": "MEDIDA DEL POTENCIAL DE COLAPSO DE UN SUELO PARCIALMENTE SATURADO INV E – 157 – 13",
 }
 _TITULO_GESP = {
     "fino": "DENSIDAD, DENSIDAD RELATIVA (GRAVEDAD ESPECÍFICA) Y ABSORCIÓN DEL AGREGADO FINO INV E – 222 – 13",
@@ -1211,6 +1213,7 @@ NORMAS_ENSAYO = {
     "caras-fracturadas": ["INV E-227-13", "ASTM D5821"],
     "expansion-lambe": ["INV E-120-13"],
     "desgaste-angeles": ["INV E-218-13", "INV E-219-13"],
+    "colapso": ["INV E-157-13"],
 }
 STATUS_LABELS = {"sin-iniciar": "Sin iniciar", "en-proceso": "En ejecución", "finalizado": "Finalizado", "no-realizado": "No realizado"}
 STATUS_BADGE = {"sin-iniciar": "badge-danger", "en-proceso": "badge-warning", "finalizado": "badge-success", "no-realizado": "badge-muted"}
@@ -1914,7 +1917,7 @@ BITACORA_ENSAYOS = [
     "Peso unitario", "Gravedad específica", "Consolidación", "Corte CD", "Corte CU", "Corte UU",
     "Carga puntual", "Solidez en sulfatos", "Terrones de arcilla", "Alargamiento y aplanamiento",
     "Caras fracturadas", "Azul de metileno", "Desgaste", "Micro deval", "Angularidad",
-    "Expansión Lambe", "Hidrometría", "Otro",
+    "Expansión Lambe", "Potencial de colapso", "Hidrometría", "Otro",
 ]
 SUPPORTED_ASSAY_MAP = {
     "Granulometría": "granulometria", "Humedad": "humedad", "Peso unitario": "masa-unitaria",
@@ -1939,6 +1942,7 @@ SUPPORTED_ASSAY_MAP = {
     "Caras fracturadas": "caras-fracturadas",
     "Expansión Lambe": "expansion-lambe",
     "Desgaste": "desgaste-angeles",
+    "Potencial de colapso": "colapso",
 }
 
 
@@ -10477,6 +10481,9 @@ CAMPOS_REQUERIDOS_POR_TIPO = {
         ("lam_masa_anillo", "Masa del anillo (g)"), ("lam_masa_inicial", "Masa del anillo + muestra inicial (g)"),
     ],
     "desgaste-angeles": [("dg_1_grad", "Gradación usada (prueba N1)"), ("dg_1_p1", "P1 (g), prueba N1"), ("dg_1_p2", "P2 (g), prueba N1")],
+    "colapso": [("col_diametro", "Diámetro del anillo (cm)"), ("col_altura", "Altura inicial de la muestra (cm)"),
+                ("col_masa_anillo", "Masa del anillo (g)"), ("col_masa_ini", "Masa del anillo + muestra inicial (g)"),
+                ("col_gs", "Gravedad específica, Gs"), ("col_def_4", "Lectura de la etapa seca a 4 kg (mm)")],
 }
 
 
@@ -10497,6 +10504,8 @@ def campos_faltantes(tipo, data):
     faltan = [(key, label) for key, label in campos if not str(data.get(key, "")).strip()]
     if tipo == "expansion-lambe" and not any(str(data.get(f"lam_carga_{t}", "")).strip() for t in (0, 1, 3, 6, 12, 30, 60, 90, 120)):
         faltan.append(("lam_carga_120", "Lecturas de la celda de carga (al menos una)"))
+    if tipo == "colapso" and not data.get("col_maq_4"):   # el escalón de 4 kg da la deformación después de inundar
+        faltan.append(("col_maq_4", "Lecturas de la máquina del escalón de 4 kg"))
     if tipo == "materia-organica" and not data.get("mo_equipos"):   # sin equipo escogido no se puede enviar a revisión
         faltan.append(("mo_equipos", "Equipos utilizados (escoge al menos uno)"))
     return faltan
@@ -10837,6 +10846,8 @@ HUMEDAD_DE_LA_MUESTRA_EN = {
     "consolidacion": _humedad_a_casillas("cons_ini_recipiente", "cons_ini_humedo", ["cons_ini_seco_17", "cons_ini_seco_18", "cons_ini_seco_19"],
                                          "cons_ini_recipiente_masa"),
     "limite-contraccion": _humedad_a_casillas(None, "lc_natural_hum_humedo", ["lc_natural_hum_seco"], "lc_natural_hum_recipiente"),
+    "colapso": _humedad_a_casillas("col_ini_recipiente", "col_ini_humedo", ["col_ini_seco_17", "col_ini_seco_18", "col_ini_seco_19"],
+                                   "col_ini_recipiente_masa"),
 }
 
 
@@ -11700,17 +11711,17 @@ def cons_kg(i):
 _CONS_REJILLA = {}
 
 
-def _cons_rejilla_tiempos(path):
+def _cons_rejilla_tiempos(path, columnas=None):
     """{columna de tiempo: [(fila, minutos)]} de la hoja "DATOS MAQUINA " de la plantilla: las celdas de las columnas de tiempo de
     CONS_MAQ_BLOQUES (desde la fila 4) que traen un número fijo, sin fórmula. Se lee del XML y se guarda por versión de la plantilla: abrir
     la plantilla entera con openpyxl para esto ocupaba unos 190 MB de memoria en el servidor."""
-    clave = (str(path), os.path.getmtime(path))
+    clave = (str(path), os.path.getmtime(path), columnas)
     if clave not in _CONS_REJILLA:
         with open(path, "rb") as f:
             contenido = f.read()
         with zipfile.ZipFile(BytesIO(contenido)) as z:
             xml = z.read(partes_hojas(contenido)["DATOS MAQUINA "]).decode("utf-8")
-        columnas = {b[1] for b in CONS_MAQ_BLOQUES.values()}
+        columnas = set(columnas or {b[1] for b in CONS_MAQ_BLOQUES.values()})
         rejilla = {c: [] for c in columnas}
         for m in re.finditer(r'<c\b\s+r="([A-Z]+)(\d+)"([^>]*?)(?:/>|>(.*?)</c>)', xml, re.S):
             col, fila, atributos, cuerpo = m.group(1), int(m.group(2)), m.group(3), m.group(4)
@@ -14615,6 +14626,339 @@ def generar_excel_desgaste_angeles(codigo, perf_codigo, muestra, project, data, 
     return alinear_a_la_izquierda(excel, parte, ["D42"]) if c.get("D42") else excel
 
 
+# ════════════════════════════════════════════════════════════════════
+# POTENCIAL DE COLAPSO DE UN SUELO PARCIALMENTE SATURADO — INV E-157-13, informe GDA-FLC-040 (hojas FORMATO, «4 kg», «8 kg », «16 kg »,
+# «Datos » y «DATOS MAQUINA »). Ic = (deformación unitaria después de inundar) − (deformación unitaria antes de inundar) al mismo esfuerzo
+# (~200 kPa, la carga de 4 kg). El laboratorio ensaya inundando: las lecturas de la máquina se registran SOLO después de inundar (cargas de
+# 4, 8 y 16 kg); las lecturas de la etapa seca (0,5, 1, 2 y 4 kg antes de inundar) se digitan de la bitácora en papel.
+# El Cv de cada escalón no es un resultado de la norma: el laboratorio lee √t90 en la curva de cada escalón y lo digita (opcional); con él, la
+# hoja del escalón calcula D90, D100, t100 y Cv. Sin √t90 esas casillas quedan vacías.
+# ════════════════════════════════════════════════════════════════════
+COL_ETAPAS_SECAS = [(1, 38, "0.5"), (2, 39, "1.0"), (3, 40, "2.0"), (4, 41, "4.0")]   # (n de la lectura, renglón de FORMATO, kg)
+# kg del escalón inundado -> (hoja del escalón, columna de tiempo y de lectura en «DATOS MAQUINA », renglón de FORMATO)
+COL_ETAPAS = {4: ("4 kg", "B", "C", 42), 8: ("8 kg ", "E", "F", 43), 16: ("16 kg ", "H", "I", 44)}
+COL_METODOS = ["A", "B"]
+COL_CONDICIONES = ["HUMEDAD NATURAL", "HUMEDAD OPTIMA"]
+COL_EQUIPOS_ENSAYO = ["", "EQUIPO 1", "EQUIPO 2", "EQUIPO 3", "EQUIPO 4", "EQUIPO 5", "EQUIPO 6"]   # la lista desplegable de K48
+EQUIPO_COLAPSO = ["Balanza GDA-E-010", "Balanza GDA-E-011", "Horno GDA-E-007", "Horno GDA-E-404"]
+COL_HUMEDAD_FILAS = [
+    ("recipiente", "Recipiente No."), ("humedo", "Masa muestra húmeda + recipiente (g)"),
+    ("seco_17", "Masa suelo seco + recipiente (g) (17 horas)"), ("seco_18", "Masa suelo seco + recipiente (g) (18 horas)"),
+    ("seco_19", "Masa suelo seco + recipiente (g) (19 horas)"), ("recipiente_masa", "Masa del recipiente (g)"),
+]
+COL_CAMPOS_ANILLO = [("col_diametro", "Diámetro del anillo (cm)"), ("col_altura", "Altura inicial de la muestra (cm)"),
+                     ("col_masa_anillo", "Masa del anillo (g)"), ("col_masa_ini", "Masa del anillo + muestra inicial (g)"),
+                     ("col_masa_fin", "Masa del anillo + muestra final (g)")]
+
+
+def col_kg_a_n(kg):
+    """Fuerza (N) de una carga en kg: la misma cuenta del formato (kg × 9,8175 × 10)."""
+    return math.floor(float(kg) * 98.175 * 10 + 0.5 + 1e-9) / 10
+
+
+def _col_humedad(data, pref):
+    """Humedad (%) de la muestra, inicial («ini») o final («fin»): usa la última pesada de secado digitada."""
+    def f(k):
+        return to_float(data.get(f"col_{pref}_{k}"))
+    seco = next((v for v in (f("seco_19"), f("seco_18"), f("seco_17")) if v is not None), None)
+    humedo, rec = f("humedo"), f("recipiente_masa")
+    if None in (humedo, seco, rec) or (seco - rec) == 0:
+        return None
+    return (humedo - seco) / (seco - rec) * 100
+
+
+def col_etapas_hechas(data):
+    """Escalones inundados (kg) que tienen las lecturas de la máquina, de menor a mayor."""
+    return [kg for kg in COL_ETAPAS if data.get(f"col_maq_{kg}")]
+
+
+def _col_deformacion_maxima(data, kg):
+    """Deformación máxima (mm) del escalón: lo que toma «FORMATO» (D42:D44) del máximo de la hoja del escalón, que lee las lecturas de la máquina
+    en los tiempos de su tabla (el 0 de la primera fila y los de CONS_TIEMPOS_MIN). None si no hay lecturas."""
+    puntos = data.get(f"col_maq_{kg}")
+    if not puntos:
+        return None
+    lecturas = [_cons_deformacion_en(puntos, t * 60) for t in CONS_TIEMPOS_MIN[1:]]
+    return max([0.0] + [v for v in lecturas if v is not None])
+
+
+def col_cv(data, kg, altura_mm):
+    """Cv (cm²/s) del escalón con el √t90 (√min) digitado: la fórmula de la hoja del escalón, con la altura de la muestra en el último tiempo
+    de su tabla que no pasa de √t90. None si falta el √t90 o las lecturas."""
+    raiz, puntos = to_float(data.get(f"col_raiz_{kg}")), data.get(f"col_maq_{kg}")
+    if not raiz or raiz <= 0 or not puntos or not altura_mm:
+        return None
+    tiempos = [t for t in CONS_TIEMPOS_MIN if math.sqrt(t) <= raiz + 1e-9]
+    t = tiempos[-1]
+    asentamiento = 0.0 if t == 0 else (_cons_deformacion_en(puntos, t * 60) or 0.0)
+    return 0.848 * (((altura_mm - asentamiento) / 10) / 2) ** 2 / (raiz ** 2 * 60)
+
+
+def _col_calculo(data):
+    d_cm, h_cm = to_float(data.get("col_diametro")), to_float(data.get("col_altura"))
+    anillo, ini, fin = to_float(data.get("col_masa_anillo")), to_float(data.get("col_masa_ini")), to_float(data.get("col_masa_fin"))
+    gs = to_float(data.get("col_gs"))
+    area = math.pi * d_cm ** 2 / 4 if d_cm else None
+    volumen = area * h_cm if (area and h_cm) else None
+    masa_ini = ini - anillo if None not in (ini, anillo) else None
+    masa_fin = fin - anillo if None not in (fin, anillo) else None
+    w_ini, w_fin = _col_humedad(data, "ini"), _col_humedad(data, "fin")
+    seca = masa_ini / (1 + w_ini / 100) if (masa_ini is not None and w_ini is not None) else None
+    hs = seca / gs / area if (seca is not None and gs and area) else None   # altura de sólidos (cm)
+    e0 = (h_cm - hs) / hs if (hs and h_cm) else None
+    sr_ini = (masa_ini - seca) / (area * (h_cm - hs)) * 100 if (seca is not None and hs and area and h_cm and h_cm != hs) else None
+    hechas = col_etapas_hechas(data)
+    maximas = {kg: _col_deformacion_maxima(data, kg) for kg in hechas}
+    h_fin = h_cm - maximas[hechas[-1]] / 10 if (hechas and h_cm) else None   # altura después del último escalón (cm)
+    sr_fin = (masa_fin - seca) / (area * (h_fin - hs)) * 100 if (None not in (masa_fin, seca, hs, area, h_fin) and h_fin != hs) else None
+    antes = to_float(data.get("col_def_4"))
+    eps_antes = antes / (h_cm * 10) * 100 if (antes is not None and h_cm) else None
+    eps_desp = maximas[4] / (h_cm * 10) * 100 if (maximas.get(4) is not None and h_cm) else None
+    ic = eps_desp - eps_antes if None not in (eps_antes, eps_desp) else None
+    cv = {kg: col_cv(data, kg, h_cm * 10 if h_cm else None) for kg in hechas}
+    return {"area": area, "volumen": volumen, "masa_ini": masa_ini, "masa_fin": masa_fin, "w_ini": w_ini, "w_fin": w_fin, "seca": seca,
+            "dens_seca": seca / volumen if (seca is not None and volumen) else None, "gs": gs, "hs": hs, "e0": e0, "sr_ini": sr_ini,
+            "sr_fin": sr_fin, "eps_antes": eps_antes, "eps_desp": eps_desp, "ic": ic, "hechas": hechas, "maximas": maximas, "cv": cv}
+
+
+def resultados_colapso(data):
+    r = _col_calculo(data)
+    filas = []
+    for etiqueta, valor, dec in (("Área de la muestra (cm²)", r["area"], 2), ("Volumen inicial de la muestra (cm³)", r["volumen"], 2),
+                                 ("Masa de la muestra inicial (g)", r["masa_ini"], 2), ("Humedad inicial (%)", r["w_ini"], 2),
+                                 ("Humedad final (%)", r["w_fin"], 2), ("Masa seca (g)", r["seca"], 2),
+                                 ("Densidad seca inicial (g/cm³)", r["dens_seca"], 3), ("Relación de vacíos inicial, e₀", r["e0"], 3),
+                                 ("Saturación inicial (%)", r["sr_ini"], 1), ("Saturación final (%)", r["sr_fin"], 1),
+                                 ("Deformación unitaria antes de inundar (%)", r["eps_antes"], 2),
+                                 ("Deformación unitaria después de inundar (%)", r["eps_desp"], 2),
+                                 ("Potencial de colapso, Ic (%)", r["ic"], 2)):
+        if valor is not None:
+            filas.append((etiqueta, fmt_num(valor, dec)))
+    for kg, valor in r["cv"].items():
+        if valor is not None:
+            filas.append((f"Cv a {kg} kg (cm²/s)", f"{valor:.3e}"))
+    return filas
+
+
+def render_colapso_form(data, assay_id):
+
+    def _campo(key, label, placeholder="0.00", destino=None):
+        if destino is None:
+            row = st.columns([2.2, 1])
+            row[0].markdown(f'<div style="padding-top:8px;">{label}</div>', unsafe_allow_html=True)
+            destino = row[1]
+        data[key] = destino.text_input(label, value=data.get(key, ""), key=f"{key}_{assay_id}", label_visibility="collapsed",
+                                       placeholder=placeholder)
+
+    def _radio(key, label, opciones):
+        actual = data.get(key, opciones[0])
+        data[key] = st.radio(label, opciones, horizontal=True, index=opciones.index(actual) if actual in opciones else 0,
+                             key=f"{key}_{assay_id}")
+
+    with st.container(border=True):
+        st.markdown(card_header_html("science", "Condiciones del Ensayo"), unsafe_allow_html=True)
+        _radio("col_metodo", "Método del ensayo", COL_METODOS)
+        _radio("col_condicion", "Condición inicial del ensayo", COL_CONDICIONES)
+        actual = data.get("col_equipo", "")
+        data["col_equipo"] = st.selectbox("Equipo utilizado", COL_EQUIPOS_ENSAYO, index=COL_EQUIPOS_ENSAYO.index(actual) if actual in COL_EQUIPOS_ENSAYO else 0,
+                                          key=f"col_equipo_{assay_id}", format_func=lambda x: x or "Selecciona el equipo")
+    with st.container(border=True):
+        st.markdown(card_header_html("straighten", "Datos de la Muestra"), unsafe_allow_html=True)
+        for key, label in COL_CAMPOS_ANILLO:
+            _campo(key, label)
+        _campo("col_gs", "Gravedad específica, Gs", placeholder="2.65")
+    with st.container(border=True):
+        st.markdown(card_header_html("water_drop", "Humedad de la Muestra"), unsafe_allow_html=True)
+        head = st.columns([2, 1, 1])
+        head[1].markdown('<div class="cell-muted" style="text-align:center;font-weight:700;">Inicial</div>', unsafe_allow_html=True)
+        head[2].markdown('<div class="cell-muted" style="text-align:center;font-weight:700;">Final</div>', unsafe_allow_html=True)
+        for campo, label in COL_HUMEDAD_FILAS:
+            row = st.columns([2, 1, 1])
+            row[0].markdown(f'<div style="padding-top:8px;">{label}</div>', unsafe_allow_html=True)
+            for col_i, pref in ((1, "ini"), (2, "fin")):
+                casilla_texto(row[col_i], f"{label} — {pref}", f"col_{pref}_{campo}", assay_id, data)
+            if campo == "seco_17":   # la primera pesada se copia a las de 18 y 19 horas
+                for pref in ("ini", "fin"):
+                    copiar_primera_pesada(data, assay_id, [f"col_{pref}_seco_{h}" for h in (17, 18, 19)])
+    with st.container(border=True):
+        st.markdown(card_header_html("speed", "Etapa Seca (antes de inundar)"), unsafe_allow_html=True)
+        st.caption("Lectura acumulada del deformímetro (mm) después de cada carga, tomada de la bitácora en papel. La carga de 4 kg es la que "
+                   "se compara con la de después de inundar. La lectura inicial (sin carga) es 0.")
+        anchos = [1, 1, 1.4]
+        head = st.columns(anchos)
+        for col, texto in zip(head, ("Carga (kg)", "Fuerza (N)", "Lectura (mm)")):
+            col.markdown(f'<div class="cell-muted" style="text-align:center;font-weight:700;">{texto}</div>', unsafe_allow_html=True)
+        for n, _fila, kg in COL_ETAPAS_SECAS:
+            row = st.columns(anchos, vertical_alignment="center")
+            row[0].markdown(f'<div style="font-family:JetBrains Mono,monospace;text-align:center;">{kg.rstrip("0").rstrip(".").replace(".", ",")}</div>',
+                            unsafe_allow_html=True)
+            row[1].markdown(f'<div style="text-align:center;font-weight:700;color:{PRIMARY};">{col_kg_a_n(kg)}</div>', unsafe_allow_html=True)
+            _campo(f"col_def_{n}", f"Lectura a {kg} kg (mm)", placeholder="0.000", destino=row[2])
+    with st.container(border=True):
+        st.markdown(card_header_html("show_chart", "Etapa de Inundación: Lecturas de la Máquina"), unsafe_allow_html=True)
+        st.caption("Sube el Excel que arroja la máquina (hoja \"Data2\", columna D) de cada escalón: se guardan las lecturas y van a la hoja "
+                   "\"DATOS MAQUINA\" del Excel que descargas. Un archivo por escalón; un escalón sin archivo no sale en el Excel. "
+                   "El √t90 (√min) es opcional: se lee en la curva de cada escalón y, si lo digitas, el Excel calcula su Cv.")
+        cols = st.columns(len(COL_ETAPAS))
+        for col, kg in zip(cols, COL_ETAPAS):
+            with col:
+                st.markdown(f'<div style="font-weight:700;padding-top:6px;">Escalón de {kg} kg</div>', unsafe_allow_html=True)
+                archivo = st.file_uploader(f"Excel de la máquina — {kg} kg", type=["xlsx"], key=f"col_maq_upload_{kg}_{assay_id}",
+                                           label_visibility="collapsed")
+                if archivo and st.button(f"Cargar {kg} kg", key=f"col_maq_cargar_{kg}_{assay_id}", icon=":material/publish:", use_container_width=True):
+                    puntos, aviso = parse_maquina_consolidacion_xlsx(archivo.getvalue())
+                    if not puntos:
+                        st.error(aviso)
+                    else:
+                        data[f"col_maq_{kg}"] = puntos
+                        if _guardar_inmediato(assay_id, data):
+                            st.success(f"Se cargaron y guardaron {len(puntos)} lecturas.")
+                        else:
+                            data.pop(f"col_maq_{kg}", None)
+                pts = data.get(f"col_maq_{kg}")
+                if pts:
+                    st.markdown(f'<div class="cell-muted">Cargado: {len(pts)} lecturas, hasta {pts[-1][0] / 60:.0f} min</div>', unsafe_allow_html=True)
+                    if st.button("Quitar", key=f"col_maq_quitar_{kg}_{assay_id}", use_container_width=True):
+                        data.pop(f"col_maq_{kg}", None)
+                        if _guardar_inmediato(assay_id, data):
+                            st.rerun()
+                _campo(f"col_raiz_{kg}", f"√t90 a {kg} kg (√min)", placeholder="√t90 (opcional)", destino=st.container())
+    with resultados_desplegable("Resultados: potencial de colapso"):
+        filas = resultados_colapso(data)
+        if filas:
+            st.markdown(param_table_html(filas, header_left="RESULTADO", header_right="VALOR"), unsafe_allow_html=True)
+        else:
+            st.caption("Se muestran a medida que se digitan los datos de arriba.")
+    render_equipo(data, "col", EQUIPO_COLAPSO)
+    render_norma_selector("colapso", data, "col")
+
+
+def _col_ajustar_libro(contenido, vaciar_por_parte, hojas_ocultas):
+    """Deja el libro sin lo que no se hizo: vacía las celdas con fórmula que dependen de un escalón sin lecturas (o de un dato que falta) y oculta
+    las hojas de los escalones que no se hicieron. No cambia nada más del formato. Una celda que es la principal de una fórmula compartida no
+    se toca (las demás del grupo dependen de ella)."""
+    salida = BytesIO()
+    with zipfile.ZipFile(BytesIO(contenido)) as zin, zipfile.ZipFile(salida, "w", zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            datos = zin.read(item.filename)
+            if item.filename in vaciar_por_parte:
+                xml = datos.decode("utf-8")
+                for ref in vaciar_por_parte[item.filename]:
+                    m = re.search(r'<c r="' + ref + r'"([^>]*?)(?:/>|>(.*?)</c>)', xml, re.S)
+                    if not m or re.search(r'<f\b[^>]*\bref=', m.group(2) or ""):
+                        continue
+                    atributos = re.sub(r'\s+t="[^"]*"', "", m.group(1)).rstrip("/")
+                    xml = xml[:m.start()] + f'<c r="{ref}"{atributos}/>' + xml[m.end():]
+                datos = xml.encode("utf-8")
+            elif item.filename == "xl/workbook.xml" and hojas_ocultas:
+                xml = datos.decode("utf-8")
+                for hoja in hojas_ocultas:
+                    xml = re.sub(r'(<sheet name="' + re.escape(hoja) + r'")(?![^>]*\bstate=)', r'\1 state="hidden"', xml)
+                datos = xml.encode("utf-8")
+            zout.writestr(item, datos)
+    return salida.getvalue()
+
+
+@_exportacion_controlada
+def generar_excel_colapso(codigo, perf_codigo, muestra, project, data, observaciones_ensayo=""):
+    """Informe GDA-FLC-040. Salen los escalones inundados que tengan las lecturas de la máquina; los demás quedan vacíos en la tabla de
+    «FORMATO» y con su hoja oculta. Las lecturas de la máquina se escriben en «DATOS MAQUINA » en los tiempos de la plantilla; el resto (esfuerzos,
+    alturas, relación de vacíos, Ic) lo calcula el Excel."""
+    data = con_humedad_de_la_muestra("colapso", data, muestra)   # la humedad más reciente de la muestra
+    hechas = col_etapas_hechas(data)
+    wb = _cargar_plantilla_informe(TEMPLATE_COLAPSO, read_only=True)
+    ws = wb["FORMATO"]
+    ws["D6"] = project.get("cliente", "") if project else ""
+    ws["D7"] = project["nombre"] if project else codigo
+    ws["D8"] = project.get("correo_cliente", "") if project else ""
+    ws["D9"] = project.get("localizacion", "") if project else ""
+    if project and project.get("muestra_tomada_por"):
+        ws["D10"] = project["muestra_tomada_por"]
+    ws["M6"] = _fecha_ddmmaaaa(_fecha_recepcion_perf(codigo, perf_codigo, project)) if project else ""
+    ws["M7"] = _fecha_ddmmaaaa(fecha_ejecucion_informe(muestra, [data])) if project else ""
+    ws["M8"] = _fecha_ddmmaaaa(fecha_emision_hoy()) if project else ""
+    ws["N9"] = project.get("numero", "") if project else ""
+    ws["P9"] = project.get("anio", "") if project else ""
+    perf = get_perforacion(codigo, perf_codigo)
+    ws["D12"] = TIPO_PERFORACION_EXCEL.get(perf["tipo"], "") if perf else ""
+    ws["E12"] = perf_para_encabezado(perf_codigo, muestra, perf_codigo)
+    ws["I12"] = muestra_para_encabezado(perf_codigo, muestra)
+    ws["M12"] = to_float(muestra.get("profundidad_de"))
+    ws["O12"] = to_float(muestra.get("profundidad_hasta"))
+    ws["D13"] = descripcion_para_informe(muestra)
+    ws["D14"] = observaciones_ensayo or ""
+    paginas = 1 + len(hechas)
+    ws["O3"] = f"PÁGINA 1 DE {paginas}"
+    for pagina, kg in enumerate(hechas, start=2):
+        hoja = wb[COL_ETAPAS[kg][0]]
+        hoja["M3"] = f"PÁGINA: {pagina} DE {paginas}"
+        raiz = to_float(data.get(f"col_raiz_{kg}"))
+        if raiz:
+            hoja["L38"] = raiz
+
+    ws["E19"] = to_float(data.get("col_diametro"))
+    ws["E20"] = to_float(data.get("col_altura"))
+    ws["E23"] = to_float(data.get("col_masa_ini"))
+    ws["F23"] = to_float(data.get("col_masa_fin"))
+    ws["E24"] = to_float(data.get("col_masa_anillo"))
+    for col, pref in (("E", "ini"), ("F", "fin")):
+        ws[f"{col}28"] = data.get(f"col_{pref}_recipiente") or None
+        ws[f"{col}29"] = to_float(data.get(f"col_{pref}_humedo"))
+        ws[f"{col}30"] = next((v for v in (to_float(data.get(f"col_{pref}_seco_{h}")) for h in (19, 18, 17)) if v is not None), None)
+        ws[f"{col}31"] = to_float(data.get(f"col_{pref}_recipiente_masa"))
+    ws["K30"] = to_float(data.get("col_gs"))
+    for n, fila, _kg in COL_ETAPAS_SECAS:
+        ws[f"D{fila}"] = to_float(data.get(f"col_def_{n}"))
+    if data.get("col_equipo"):
+        ws["K48"] = data["col_equipo"]
+    if data.get("col_metodo"):
+        ws["K49"] = f"METODO {data['col_metodo']}"
+    if data.get("col_condicion"):
+        ws["K50"] = data["col_condicion"]
+
+    # Lecturas de la máquina: la plantilla ya trae la rejilla de tiempos (min) de cada escalón en «DATOS MAQUINA »; se escribe la lectura
+    # interpolada en cada tiempo, hasta donde haya datos.
+    hoja_maq = wb["DATOS MAQUINA "]
+    rejilla = _cons_rejilla_tiempos(TEMPLATE_COLAPSO, tuple(v[1] for v in COL_ETAPAS.values()))
+    for kg in hechas:
+        _hoja, col_t, col_d, _fila = COL_ETAPAS[kg]
+        puntos = data[f"col_maq_{kg}"]
+        for fila, t_min in rejilla[col_t]:
+            hoja_maq[f"{col_d}{fila}"] = _cons_deformacion_en(puntos, t_min * 60)
+    bio = BytesIO()
+    wb.save(bio)
+    salida = bio.getvalue()
+
+    # Lo que depende de un escalón o de una lectura que no hay queda vacío; la altura final es la del último escalón que se hizo.
+    partes = partes_hojas(salida)
+    vaciar_formato = []
+    for kg, (_h, _ct, _cd, fila) in COL_ETAPAS.items():
+        if kg not in hechas:
+            vaciar_formato += [f"{c}{fila}" for c in "BCDEFHI"]
+    sin_antes = to_float(data.get("col_def_4")) is None
+    if 4 not in hechas:
+        vaciar_formato += ["F48", "F50", "Y42", "Y43", "Y47", "X39"]
+    if sin_antes:
+        vaciar_formato += ["F49", "F50", "Y42", "Y44", "Y47", "X39"]
+    ultima = COL_ETAPAS[hechas[-1]][3] if hechas else 41
+    vaciar = {partes["FORMATO"]: vaciar_formato}
+    for kg in hechas:
+        if not to_float(data.get(f"col_raiz_{kg}")):   # sin √t90 no hay D90, D100, t100 ni Cv (ni su coeficiente en la tabla de FORMATO)
+            vaciar[partes[COL_ETAPAS[kg][0]]] = ["L35", "L41", "L44", "L47"]
+            vaciar[partes["FORMATO"]].append(f"I{COL_ETAPAS[kg][3]}")
+    if ultima != 44:
+        salida = cambiar_formulas_varias(salida, {partes["FORMATO"]: {"F20": ("E44/10", f"E{ultima}/10")}})
+    return _col_ajustar_libro(salida, vaciar, [COL_ETAPAS[kg][0] for kg in COL_ETAPAS if kg not in hechas])
+
+
+# Descarga desde la tarjeta del ensayo en la muestra (no hay paquete por perforación: cada muestra usa varias hojas).
+EXCEL_INDIVIDUAL_CONFIG["colapso"] = {
+    "hoja": "FORMATO", "generar": generar_excel_colapso, "ext": "xlsx",
+    "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "prefijo": "Potencial_colapso", "etiqueta": "Potencial de colapso", "bitacora": "Potencial de colapso",
+}
+
+
 # Paquetes por perforación (y descarga desde la tarjeta del ensayo en la muestra) de los ensayos que tienen una sola hoja «FORMATO» por muestra
 # y se definen arriba: Peso unitario Método B (su propia plantilla, GDA-FLC-030), Solidez en sulfatos, Terrones de arcilla y Alargamiento y
 # aplanamiento. Se agregan aquí porque sus generadores recién quedan definidos (nombrarlos antes sería un NameError al cargar el módulo).
@@ -15585,7 +15929,7 @@ _RESULTADOS_SIMPLES = {
     "carga-puntual": "resultados_carga_puntual", "solidez-sulfatos": "resultados_solidez_sulfatos",
     "terrones-arcilla": "resultados_terrones_arcilla", "alargamiento-aplanamiento": "resultados_alargamiento_aplanamiento",
     "caras-fracturadas": "resultados_caras_fracturadas",
-    "desgaste-angeles": "resultados_desgaste_angeles",
+    "desgaste-angeles": "resultados_desgaste_angeles", "colapso": "resultados_colapso",
     "consolidacion": "resultados_consolidacion", "limite-contraccion": "resultados_limite_contraccion",
 }
 
@@ -15729,6 +16073,9 @@ def _valores_alertas(tipo, data, muestra):
         return [{"gs": _fila_num(f, "Gravedad específica, Gs"), "w_i": _fila_num(f, "Humedad inicial de la muestra (%)"),
                  "dens_h": _fila_num(f, "Peso unitario total inicial (g/cm³)"), "e0": _fila_num(f, "Relación de vacíos inicial, e₀"),
                  "sr": _fila_num(f, "Saturación inicial (%)")}]
+    if tipo == "colapso":
+        r = _col_calculo(data)
+        return [{"gs": r["gs"], "w_i": r["w_ini"], "e0": r["e0"], "sr": r["sr_ini"], "sr_fin": r["sr_fin"], "ic": r["ic"]}]
     if tipo == "compresion-inconfinada":
         f = resultados_compresion_inconfinada(data)
         return [{"qu_kpa": _fila_num(f, "Resistencia a la compresión inconfinada qu (kPa)"), "w": _fila_num(f, "Humedad (%)"),
@@ -16398,6 +16745,8 @@ def render_assay_form(prueba=False):
             render_expansion_lambe_form(data, assay_id)
         elif assay["tipo"] == "desgaste-angeles":
             render_desgaste_angeles_form(data, assay_id)
+        elif assay["tipo"] == "colapso":
+            render_colapso_form(data, assay_id)
 
         # Si el suelo no tiene límites, las observaciones traen por defecto la razón (se puede cambiar); no se pisa lo que ya esté escrito.
         obs_inicial = assay.get("observations", "")
@@ -16849,6 +17198,20 @@ def render_assay_form(prueba=False):
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True,
             key="dl_desgaste_angeles")
 
+    if not motivo_no_realizado and not exportacion_en_revision and assay["tipo"] == "colapso" and muestra and not os.path.exists(TEMPLATE_COLAPSO):
+        st.caption("El formato de Excel del Potencial de colapso (GDA-FLC-040) todavía no está publicado en la app: puedes digitar y guardar el ensayo.")
+
+    if not motivo_no_realizado and not exportacion_en_revision and assay["tipo"] == "colapso" and muestra and os.path.exists(TEMPLATE_COLAPSO):
+        st.markdown("---")
+        st.markdown('<div class="section-title">Exportar</div>', unsafe_allow_html=True)
+        st.download_button(
+            "Descargar Excel (informe GDA-FLC-040 de Potencial de colapso)", icon=":material/download:",
+            on_click=_marcar_emision, args=(codigo, perf_codigo),
+            data=lambda: generar_excel_colapso(codigo, perf_codigo, muestra, project, data, assay.get("observations", "")),
+            file_name=f"Potencial_colapso_{muestra['id_unico']}.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True,
+            key="dl_colapso")
+
     if not motivo_no_realizado and not exportacion_en_revision and assay["tipo"] == "consolidacion" and muestra:
         st.markdown("---")
         st.markdown('<div class="section-title">Exportar</div>', unsafe_allow_html=True)
@@ -17003,6 +17366,7 @@ def _equipos_ejemplo(tipo, data):
         "caras-fracturadas": {"cf_equipos": EQUIPO_CARAS_FRACTURADAS},
         "expansion-lambe": {"lam_equipos": EQUIPO_EXPANSION_LAMBE},
         "desgaste-angeles": {"dg_equipos": EQUIPO_DESGASTE_ANGELES},
+        "colapso": {"col_equipos": EQUIPO_COLAPSO},
     }
     return {clave: list(lista[:3]) for clave, lista in por_tipo.get(tipo, {}).items()}
 

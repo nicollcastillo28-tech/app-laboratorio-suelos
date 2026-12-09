@@ -44,6 +44,7 @@ class _Consulta:
     def is_(self, c, _v): self.filtros.append((c, "eq", None)); return self
     def order(self, c, desc=False): self.orden = (c, desc); return self
     def limit(self, n): self.limite = n; return self
+    def range(self, desde, hasta): self.limite = hasta - desde + 1; return self   # db.py lee por páginas
     def update(self, campos): self.cambios = campos; return self
     def insert(self, filas): self.nuevas = filas; return self
     def upsert(self, filas, **_k): self.nuevas = filas; return self
@@ -105,6 +106,7 @@ ENSAYOS = [
     ("caras-fracturadas", "Caras fracturadas", [{}]),
     ("expansion-lambe", "Expansión Lambe", [{}]),
     ("desgaste-angeles", "Desgaste", [{}]),
+    ("colapso", "Potencial de colapso", [{}]),
 ]
 TIPOS_CASILLA = {"TextInput", "NumberInput", "Radio", "Selectbox", "Multiselect", "Checkbox", "Toggle", "TextArea", "DateInput", "ButtonGroup",
                  "SelectSlider"}
