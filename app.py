@@ -14822,7 +14822,7 @@ def render_colapso_form(data, assay_id):
                         data.pop(f"col_maq_{kg}", None)
                         if _guardar_inmediato(assay_id, data):
                             st.rerun()
-                _campo(f"col_raiz_{kg}", f"√t90 a {kg} kg (√min)", placeholder="√t90 (opcional)", destino=st.container())
+                _campo(f"col_raiz_{kg}", f"√t90 a {kg} kg (√min)", placeholder="√t90 (opcional)", destino=col)
     with resultados_desplegable("Resultados: potencial de colapso"):
         filas = resultados_colapso(data)
         if filas:
