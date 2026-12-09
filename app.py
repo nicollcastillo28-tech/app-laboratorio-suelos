@@ -14640,7 +14640,7 @@ COL_ETAPAS = {4: ("4 kg", "B", "C", 42), 8: ("8 kg ", "E", "F", 43), 16: ("16 kg
 COL_METODOS = ["A", "B"]
 COL_CONDICIONES = ["HUMEDAD NATURAL", "HUMEDAD OPTIMA"]
 COL_EQUIPOS_ENSAYO = ["", "EQUIPO 1", "EQUIPO 2", "EQUIPO 3", "EQUIPO 4", "EQUIPO 5", "EQUIPO 6"]   # la lista desplegable de K48
-EQUIPO_COLAPSO = ["Balanza GDA-E-010", "Balanza GDA-E-011", "Horno GDA-E-007", "Horno GDA-E-404"]
+EQUIPO_COLAPSO = ["Balanza GDA-E-011", "Balanza GDA-E-012", "Balanza GDA-E-410", "Horno GDA-E-007", "Horno GDA-E-404"]   # la 010 está fuera de servicio
 COL_HUMEDAD_FILAS = [
     ("recipiente", "Recipiente No."), ("humedo", "Masa muestra húmeda + recipiente (g)"),
     ("seco_17", "Masa suelo seco + recipiente (g) (17 horas)"), ("seco_18", "Masa suelo seco + recipiente (g) (18 horas)"),
