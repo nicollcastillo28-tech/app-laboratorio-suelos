@@ -4,3 +4,9 @@ backgroundColor = "#FFFFFF"
 secondaryBackgroundColor = "#F7FAF8"
 textColor = "#212121"
 font = "sans serif"
+
+[server]
+# Si la tableta se apaga o se deja quieta, el navegador pierde la conexión. Streamlit borraba la sesión a los 2 minutos (por defecto) y
+# al volver arrancaba una nueva: las casillas se llenaban otra vez con lo guardado en la base y se perdía lo digitado que no alcanzó a
+# guardarse. Con 4 horas, al volver se retoma la misma sesión con todo lo que había en pantalla.
+disconnectedSessionTTL = 14400
