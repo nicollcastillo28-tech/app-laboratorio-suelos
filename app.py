@@ -1434,6 +1434,7 @@ PROCTOR_METODOS = ["A", "B", "C"]
 PROCTOR_TAMICES = ["", "3/4\"", "3/8\"", "No. 4"]
 PROCTOR_TAMIZ_EXCEL = {"3/4\"": "¾ \"", "3/8\"": "⅜ \"", "No. 4": "N.4"}  # lista desplegable de L25
 PROCTOR_PRUEBAS = 4
+PROC_N_PRUEBAS_OPCIONES = ["3 pruebas", "4 pruebas"]   # cuántas pruebas se exigen completas para enviar a revisión (ver campos_obligatorios_extra)
 PROCTOR_FILAS = [
     ("golpes", "No. de golpes"), ("molde", "Molde No."), ("capas", "No. de capas"),
     ("masa_humedo_molde", "Masa de la muestra húmeda + molde (g)"), ("masa_molde", "Masa molde (g)"),
@@ -10523,6 +10524,119 @@ CAMPOS_REQUERIDOS_POR_TIPO = {
 }
 
 
+def _lleno(data, clave):
+    v = data.get(clave)
+    return bool(str(v if v is not None else "").strip())
+
+
+def _faltan_claves(data, claves):
+    return [(c, etiqueta_campo(c)) for c in claves if not _lleno(data, c)]
+
+
+def _grupos_primeros(data, grupos, n_fijos):
+    """Los primeros `n_fijos` grupos de casillas (pruebas, probetas...) tienen que estar completos; los demás, solo si se empezaron."""
+    faltan = []
+    for i, claves in enumerate(grupos):
+        if i < n_fijos or any(_lleno(data, c) for c in claves):
+            faltan += _faltan_claves(data, claves)
+    return faltan
+
+
+def _grupos_al_menos_uno(data, grupos, mensaje):
+    """Al menos un grupo (fracción, tamiz...) completo; el que se empieza tiene que quedar completo."""
+    faltan, completos = [], 0
+    for claves in grupos:
+        if all(_lleno(data, c) for c in claves):
+            completos += 1
+        elif any(_lleno(data, c) for c in claves):
+            faltan += _faltan_claves(data, claves)
+    if not completos and not faltan:
+        faltan.append((grupos[0][0], mensaje))
+    return faltan
+
+
+def proc_n_pruebas(data):
+    """Pruebas del Proctor que se exigen completas (3 o 4), según el selector del formulario; 4 si no se ha tocado."""
+    m = re.match(r"\d+", str(data.get("proc_n_pruebas") or ""))
+    return min(max(int(m.group()), 1), PROCTOR_PRUEBAS) if m else PROCTOR_PRUEBAS
+
+
+def campos_obligatorios_extra(tipo, data):
+    """Casillas obligatorias de los ensayos cuya lista depende de lo digitado (grupos de pruebas, fracciones, la opción escogida...):
+    [(clave, etiqueta)] de las que faltan. Ver CAMPOS_OBLIGATORIOS_PROPUESTA.md para el criterio de cada ensayo."""
+    if tipo == "corte-directo":
+        faltan = []
+        for i in (1, 2, 3):
+            faltan += _faltan_claves(data, [f"corte_m{i}_{c}" for c, _l in CORTE_MUESTRA_CAMPOS])
+            for momento in ("inicial", "final"):
+                faltan += _faltan_claves(data, [f"corte_m{i}_hum_{c}_{momento}"
+                                                for c in ("recipiente", "masa_recipiente", "masa_humedo", "seco_17h")])
+        ge = ["corte_ge_picnometro", "corte_ge_masa_suelo_seco", "corte_ge_masa_pic_muestra", "corte_ge_temperatura"]
+        if corte_masa_pic_calibrada(data)[0] is None:   # con la calibración del picnómetro la masa pic. + agua sale sola
+            ge.append("corte_ge_masa_pic")
+        return faltan + _faltan_claves(data, ge)
+    if tipo == "gravedad-especifica":
+        sel = data.get("gesp_sel") or GESP_OPCIONES[0]
+        faltan = []
+        if sel in (GESP_OPCIONES[0], GESP_OPCIONES[2]):
+            faltan += _faltan_claves(data, [k for k, _l in GESP_FINOS_CAMPOS if k != "gesp_f_pct_retenido"])
+        if sel in (GESP_OPCIONES[1], GESP_OPCIONES[2]):
+            faltan += _faltan_claves(data, [k for k, _l in GESP_GRUESOS_CAMPOS])
+        if sel == GESP_OPCIONES[3]:
+            faltan += _faltan_claves(data, [k for k, _l in GESP_ARCILLA_CAMPOS if k != "gesp_a_pct_retenido"])
+        return faltan
+    if tipo == "proctor":
+        grupos = [[f"proc_{i}_{c}" for c in ("masa_molde", "masa_humedo_molde", "volumen_molde", "hum_recipiente", "hum_masa_humedo",
+                                            "hum_masa_recipiente", "hum_seco_16h")] for i in range(1, PROCTOR_PRUEBAS + 1)]
+        return _grupos_primeros(data, grupos, proc_n_pruebas(data))
+    if tipo == "materia-organica":
+        return _faltan_claves(data, ["mo_recipiente", "mo_masa_crisol", "mo_masa_crisol_seco", "mo_masa_crisol_ignicion"])
+    if tipo == "limite-contraccion":
+        return _faltan_claves(data, ["lc_recipiente", "lc_volumen", "lc_masa_recipiente", "lc_masa_aire", "lc_masa_aire_parafinada",
+                                     "lc_masa_sumergida_parafinada"]
+                              + [f"lc_{p}_hum_{c}" for p in ("natural", "contraccion") for c in ("recipiente", "humedo", "seco")])
+    if tipo == "consolidacion":
+        claves = ["cons_consolidometro", "cons_masa_anillo", "cons_masa_anillo_muestra_ini", "cons_masa_anillo_muestra_fin", "cons_diametro",
+                  "cons_altura", "cons_pic_no", "cons_pic_temp", "cons_pic_masa_seco", "cons_pic_masa_agua_suelo"]
+        claves += [f"cons_{p}_{c}" for p in ("ini", "fin") for c in ("recipiente", "recipiente_masa", "humedo", "seco_17")]
+        faltan = _faltan_claves(data, claves)
+        for i in cons_cargas_marcadas(data):   # la lectura de cada carga (digitada o la que sale de la máquina)
+            if not _lleno(data, f"cons_def_{i}_carga") and not data.get(f"cons_maq_{i}"):
+                faltan.append((f"cons_def_{i}_carga", etiqueta_campo(f"cons_def_{i}_carga")))
+        return faltan + _faltan_claves(data, ["cons_def_final"])
+    if tipo in ("compresion-inconfinada", "compresion-roca"):
+        p = "ci" if tipo == "compresion-inconfinada" else "roca"
+        claves = [f"{p}_h_{i}" for i in (1, 2, 3)] + [f"{p}_d_{i}" for i in (1, 2, 3)] + [f"{p}_peso"]
+        claves += [f"{p}_hum_{c}" for c in ("recipiente", "humedo", "masa_rec", "seco_17")] + [f"{p}_velocidad", f"{p}_tiempo_falla"]
+        faltan = _faltan_claves(data, claves)
+        alterna = "ci_penetrometro" if p == "ci" else "roca_esfuerzo_maximo_manual"
+        if not data.get(f"{p}_maq") and not _lleno(data, alterna):
+            faltan.append((alterna, "Lecturas de la máquina o " + ("la resistencia al penetrómetro" if p == "ci" else "el esfuerzo máximo leído en la máquina")
+                           + " (una de las dos)"))
+        return faltan
+    if tipo == "solidez-sulfatos":
+        faltan = _faltan_claves(data, ["sulf_masa_total", "sulf_ciclos"])
+        faltan += _grupos_al_menos_uno(data, [[f"sulf_grad_{f}"] for f in range(22, 39)], "Gradación de la muestra original (al menos un tamiz)")
+        filas = [f for _l, f in SULF_GRUESO_FILAS] + [f for _l, f in SULF_FINO_FILAS]
+        return faltan + _grupos_al_menos_uno(data, [[f"sulf_{f}_ini", f"sulf_{f}_fin"] for f in filas],
+                                             "Al menos una fracción con su masa inicial y final")
+    if tipo == "terrones-arcilla":
+        faltan = _faltan_claves(data, ["ter_masa_total"])
+        faltan += _grupos_al_menos_uno(data, [[f"ter_grad_{f}"] for _t, f in TER_TAMICES], "Gradación de la muestra (al menos un tamiz)")
+        return faltan + _grupos_al_menos_uno(data, [[f"ter_{f}_ini", f"ter_{f}_fin"] for _l, f, *_r in TER_FRACCIONES],
+                                             "Al menos una fracción con su masa inicial y final")
+    if tipo == "alargamiento-aplanamiento":
+        faltan = []
+        for clave, nombre in (("alar", "alargamiento"), ("apla", "aplanamiento")):
+            faltan += _grupos_al_menos_uno(data, [[f"aa_{clave}_{i}_ini", f"aa_{clave}_{i}_par"] for i in range(1, len(AA_FRACCIONES) + 1)],
+                                           f"Índice de {nombre}: al menos un tamiz con la masa de la fracción y la de las partículas")
+        return faltan
+    if tipo == "caras-fracturadas":
+        return _grupos_al_menos_uno(data, [[f"cf_{f}_{k}" for k in ("ret", "una", "dos")] for _t, f in CF_TAMICES],
+                                    "Al menos un tamiz con masa retenida y masa con una y con dos caras fracturadas")
+    return []
+
+
 def campos_faltantes(tipo, data):
     """Campos requeridos que todavía están vacíos para este tipo de ensayo — lista de
     (clave, etiqueta) en el mismo orden en que se digitan en el formulario."""
@@ -10544,6 +10658,8 @@ def campos_faltantes(tipo, data):
         faltan.append(("col_maq_4", "Lecturas de la máquina del escalón de 4 kg"))
     if tipo == "materia-organica" and not data.get("mo_equipos"):   # sin equipo escogido no se puede enviar a revisión
         faltan.append(("mo_equipos", "Equipos utilizados (escoge al menos uno)"))
+    vistos = {k for k, _l in faltan}
+    faltan += [(k, l) for k, l in campos_obligatorios_extra(tipo, data) if k not in vistos]
     return faltan
 
 
@@ -15123,6 +15239,9 @@ def render_proctor_form(data, assay_id):
         data["proc_metodo"] = st.radio("Método", PROCTOR_METODOS, horizontal=True,
                                         index=PROCTOR_METODOS.index(actual) if actual in PROCTOR_METODOS else 0,
                                         key=f"proc_metodo_{assay_id}")
+        actual_n = data.get("proc_n_pruebas") if data.get("proc_n_pruebas") in PROC_N_PRUEBAS_OPCIONES else PROC_N_PRUEBAS_OPCIONES[-1]
+        data["proc_n_pruebas"] = st.radio("Pruebas realizadas (las que se exigen para enviar a revisión)", PROC_N_PRUEBAS_OPCIONES, horizontal=True,
+                                           index=PROC_N_PRUEBAS_OPCIONES.index(actual_n), key=f"proc_n_pruebas_{assay_id}")
         row = st.columns([2.2, 1])
         row[0].markdown('<div style="padding-top:8px;">Sobretamaños — tamiz</div>', unsafe_allow_html=True)
         actual_t = data.get("proc_sobretamano_tamiz", "")

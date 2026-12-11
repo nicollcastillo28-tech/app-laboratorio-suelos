@@ -595,6 +595,7 @@
  "proc_4_molde": "Compactación › Molde No. — prueba 4",
  "proc_4_volumen_molde": "Compactación › Volumen del molde (cm³) — prueba 4",
  "proc_metodo": "Condiciones del Ensayo › Método",
+ "proc_n_pruebas": "Condiciones del Ensayo › Pruebas realizadas",
  "proc_sobretamano_pct": "Condiciones del Ensayo › % retenido sobretamaños",
  "proc_sobretamano_tamiz": "Condiciones del Ensayo › Sobretamaños tamiz",
  "retenido_s_1": "Granulometría (Masa de Suelo Retenido) › Retenido 1\"",
