@@ -10506,11 +10506,20 @@ CAMPOS_REQUERIDOS_POR_TIPO = {
     "expansion-lambe": [
         ("lam_metodo", "Método de compactación"), ("lam_diametro", "Diámetro del anillo (cm)"), ("lam_altura", "Altura del anillo (cm)"),
         ("lam_masa_anillo", "Masa del anillo (g)"), ("lam_masa_inicial", "Masa del anillo + muestra inicial (g)"),
+        # Humedad de compactación (con la masa seca de la primera pesada, las otras horas se copian solas)
+        ("lam_hum_recipiente", "Humedad de compactación — Recipiente No."),
+        ("lam_hum_humedo", "Humedad de compactación — Masa suelo húmedo + recipiente (g)"),
+        ("lam_hum_seco_14", "Humedad de compactación — Masa suelo seco + recipiente (g)"),
+        ("lam_hum_masa_rec", "Humedad de compactación — Masa del recipiente (g)"),
     ],
     "desgaste-angeles": [("dg_1_grad", "Gradación usada (prueba N1)"), ("dg_1_p1", "P1 (g), prueba N1"), ("dg_1_p2", "P2 (g), prueba N1")],
     "colapso": [("col_diametro", "Diámetro del anillo (cm)"), ("col_altura", "Altura inicial de la muestra (cm)"),
                 ("col_masa_anillo", "Masa del anillo (g)"), ("col_masa_ini", "Masa del anillo + muestra inicial (g)"),
-                ("col_gs", "Gravedad específica, Gs"), ("col_def_4", "Lectura de la etapa seca a 4 kg (mm)")],
+                ("col_gs", "Gravedad específica, Gs"), ("col_def_4", "Lectura de la etapa seca a 4 kg (mm)"),
+                # Humedad inicial (da la masa seca con la que se calculan e0 y Sr); con la primera pesada de secado alcanza
+                ("col_ini_recipiente", "Humedad inicial — Recipiente No."), ("col_ini_humedo", "Humedad inicial — Masa muestra húmeda + recipiente (g)"),
+                ("col_ini_seco_17", "Humedad inicial — Masa suelo seco + recipiente (g) (17 horas)"),
+                ("col_ini_recipiente_masa", "Humedad inicial — Masa del recipiente (g)")],
 }
 
 
