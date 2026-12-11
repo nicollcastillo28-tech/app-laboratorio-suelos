@@ -17521,6 +17521,8 @@ def render_continue():
 
 
 SEARCH_PAGE_SIZE = 8
+SEARCH_ESTADO_TXT = {"sin-iniciar": "Sin iniciar", "en-proceso": "En proceso", "finalizado": "Terminado", "no-realizado": "No realizado"}
+SEARCH_ESTADOS = {"Todos": None, "Sin iniciar": ("sin-iniciar",), "En proceso": ("en-proceso",), "Terminados": ("finalizado", "no-realizado")}
 
 
 def render_search():
@@ -17554,7 +17556,14 @@ def render_search():
                                        format_func=lambda v: "(todas)" if v == "(todas)" else muestra_label_by_id[v])
 
         f_type = st.selectbox("Tipo de ensayo", ["(todos)"] + list(ASSAY_LABELS.values()))
+        # Estado del ensayo. «Terminados» incluye los entregados y los que se marcaron como no realizados (ya no hay nada más que digitar).
+        f_estado = st.radio("Estado", list(SEARCH_ESTADOS), horizontal=True, key="search_estado")
 
+        # Al cambiar cualquier filtro se vuelve a la primera página (antes quedaba en la página que se estaba viendo).
+        _firma_filtros = (codigo, perf_choice, muestra_choice, f_type, f_estado)
+        if st.session_state.get("_search_firma") != _firma_filtros:
+            st.session_state["_search_firma"] = _firma_filtros
+            st.session_state["search_page"] = 0
         st.markdown("<br>", unsafe_allow_html=True)
         if st.button("Aplicar filtros", type="primary", use_container_width=True, icon=":material/search:"):
             st.session_state["search_page"] = 0
@@ -17577,6 +17586,10 @@ def render_search():
                 tipo_interno = SUPPORTED_ASSAY_MAP.get(ensayo_label)
                 if not tipo_interno:
                     continue
+                if f_estado != "Todos":
+                    _a = get_assay(m["id_unico"], tipo_interno)
+                    if (assay_estado_display(_a) if _a else "sin-iniciar") not in SEARCH_ESTADOS[f_estado]:
+                        continue
                 rows.append((perf, m, ensayo_label, tipo_interno))
 
     with st.container(border=True):
@@ -17606,7 +17619,8 @@ def render_search():
                 cols[2].markdown(f'<div class="cell-title">{html.escape(ensayo_label)}</div>'
                                   f'<div class="cell-sub">Muestra {html.escape(str(m["numero"]))}</div>', unsafe_allow_html=True)
                 with cols[3]:
-                    st.markdown(f'<div style="text-align:center;">{status_circle_html(status, size=16)}</div>', unsafe_allow_html=True)
+                    st.markdown(f'<div style="text-align:center;">{status_circle_html(status, size=16)}'
+                                f'<div class="cell-sub">{SEARCH_ESTADO_TXT.get(status, status)}</div></div>', unsafe_allow_html=True)
                 with cols[4]:
                     if st.button("", key=f"search_open_{m['id_unico']}_{tipo_interno}", icon=":material/chevron_right:",
                                  use_container_width=True, help="Abrir"):
