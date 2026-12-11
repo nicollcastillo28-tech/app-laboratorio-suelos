@@ -1938,12 +1938,32 @@ SUPPORTED_ASSAY_MAP = {
 }
 
 
+# Casillas de la bitácora que NO son un ensayo en sí: «Otro» solo avisa que el cliente pidió algo más, que se describe en las observaciones de la
+# muestra. No cuenta en el avance, ni en los ensayos asignados, ni en el informe; el Jefe de Laboratorio ve en la muestra en qué consiste.
+ENSAYOS_NO_CUENTAN = ("Otro",)
+
+
+def otro_ensayo_txt(m):
+    """Si la muestra tiene marcado «Otro» en la bitácora: las observaciones que dicen en qué consiste ("" si no las tiene). None si no lo tiene."""
+    if not (m.get("ensayos") or {}).get("Otro"):
+        return None
+    return (m.get("observaciones") or "").strip()
+
+
+def tiene_ensayo_asignado(m):
+    """True si la muestra tiene marcado al menos un ensayo de verdad (sin contar «Otro»)."""
+    return any(v for e, v in (m.get("ensayos") or {}).items() if v and e in BITACORA_ENSAYOS and e not in ENSAYOS_NO_CUENTAN)
+
+
 def unificar_ensayos(labels):
     """Las casillas Corte CD/CU/UU comparten un solo ensayo (ver SUPPORTED_ASSAY_MAP) — en las
     listas se muestra una sola entrada "Corte Directo" aunque la bitácora tenga varias marcadas;
-    el modo (CD/CU/UU) se elige adentro del ensayo. El resto de labels queda igual."""
+    el modo (CD/CU/UU) se elige adentro del ensayo. «Otro» se quita (no es un ensayo: ver ENSAYOS_NO_CUENTAN).
+    El resto de labels queda igual."""
     vistos, resultado = set(), []
     for e in labels:
+        if e in ENSAYOS_NO_CUENTAN:
+            continue
         tipo = SUPPORTED_ASSAY_MAP.get(e)
         if tipo == "corte-directo":
             e = "Corte Directo"
@@ -4800,7 +4820,8 @@ def _resumen_tecnico_perforaciones(codigo):
         if not muestras:
             lineas.append(f"<strong>{perf['codigo']}</strong>: sin muestras")
             continue
-        ensayos = sorted({e for m in muestras for e, activo in m["ensayos"].items() if activo and e in BITACORA_ENSAYOS})
+        ensayos = sorted({e for m in muestras for e, activo in m["ensayos"].items()
+                          if activo and e in BITACORA_ENSAYOS and e not in ENSAYOS_NO_CUENTAN})
         linea = f"<strong>{html.escape(perf['codigo'])}</strong> · {len(muestras)} muestra(s)"
         if ensayos:
             linea += f" · {', '.join(ensayos)}"
@@ -6078,7 +6099,7 @@ def _render_perforaciones_compactas(codigo, perforaciones):
         es_lab = st.session_state.role == "laboratorista"
         for i, perf in enumerate(perforaciones):
             muestras = sorted(st.session_state.muestras.get(f"{codigo}::{perf['codigo']}", []), key=lambda m: clave_numero_muestra(m["numero"]))
-            con_ensayo = [m for m in muestras if any(v for e, v in m["ensayos"].items() if v and e in BITACORA_ENSAYOS)]
+            con_ensayo = [m for m in muestras if tiene_ensayo_asignado(m)]
             hechos, total = _perforacion_ensayos_progress(codigo, perf["codigo"])
             en_orden = max(perf.get("muestras_en_orden") or 0, len(muestras))
             if i:
@@ -6333,7 +6354,7 @@ def render_project_detail():
         else:
             estado_badge, estado_label = "badge-warning", "En progreso"
         # No todas las muestras de la orden se ensayan: se aclara cuántas sí (las que tienen al menos un ensayo asignado).
-        muestras_con_ensayo = sum(1 for m in muestras if any(v for e, v in m["ensayos"].items() if v and e in BITACORA_ENSAYOS))
+        muestras_con_ensayo = sum(1 for m in muestras if tiene_ensayo_asignado(m))
 
         with st.container(border=True):
             # El nombre de la perforación va siempre en una franja a lo ancho, sea corto o largo (así todas las tarjetas se ven iguales).
@@ -6621,9 +6642,13 @@ def _render_tabla_muestras_con_semaforo(muestras, codigo, perf_codigo):
                          f'<div class="cell-muted">{fmt_prof(m["profundidad_de"])}–{fmt_prof(m["profundidad_hasta"])} m</div>{aviso_desc}',
                          unsafe_allow_html=True)
         ensayos_sol = _ensayos_visibles(m)
+        otro_txt = otro_ensayo_txt(m) if st.session_state.role in ("jefe", "ingeniero") else None
         with cols[2]:
             if not ensayos_sol:
                 st.markdown('<span class="cell-muted">—</span>', unsafe_allow_html=True)
+            if otro_txt is not None:
+                st.markdown(f'<div class="cell-muted" style="font-size:12px;"><b>Otro ensayo:</b> '
+                            f'{html.escape(otro_txt) if otro_txt else "sin observaciones en la orden"}</div>', unsafe_allow_html=True)
             # Cada ensayo es un chip de color (estado de ESE ensayo) que, al tocarlo, abre directamente el ensayo: así no hace falta entrar
             # primero a la muestra ni abrir pestañas aparte. Los que todavía no tienen formulario en la app quedan como chip fijo.
             with st.container(key=f"chips-{m['id_unico']}"):
@@ -7934,6 +7959,13 @@ def render_muestra_detail():
                 st.markdown(f'<div style="display:flex;align-items:center;gap:8px;background:{BG};'
                              f'border-radius:10px;padding:12px 14px;margin-bottom:4px;color:{NEUTRAL};font-style:italic;">'
                              f'{icon("inbox", size=18)} Sin observaciones</div>', unsafe_allow_html=True)
+
+    # «Otro» marcado en la bitácora: no es un ensayo de la app ni cuenta en el avance; el Jefe (y el Director) ven en qué consiste.
+    _otro = otro_ensayo_txt(muestra)
+    if _otro is not None and st.session_state.role in ("jefe", "ingeniero"):
+        st.info("**Otro ensayo solicitado en la orden** (no cuenta en el avance de la muestra): "
+                + (_otro if _otro else "la orden no trae observaciones que digan en qué consiste — revisa la bitácora."),
+                icon=":material/assignment_late:")
 
     # Filtra por si la muestra guarda un ensayo que ya no es seleccionable (p. ej. "Pasa 200",
     # que quedó incluido dentro de Granulometría) — no se muestra aunque quede marcado en datos viejos.
