@@ -2727,11 +2727,16 @@ def fecha_colombia(valor):
         return None
 
 
+def _es_gs_automatica(data, k):
+    """True si `k` es la Gs del potencial de colapso y la puso la app desde Gravedad específica (nadie la digitó)."""
+    return k == "col_gs" and bool(data.get(k)) and data.get(k) == data.get("_col_gs_auto")
+
+
 def tiene_datos_digitados(data):
     """True si ya hay algún dato REAL digitado (un número, lecturas de la máquina o una foto). No cuentan los menús con valor por
     defecto (método, tipo de corte...) ni los textos como el número de recipiente: eso no es "ingresar el primer dato"."""
     for k, v in (data or {}).items():
-        if k.startswith("_"):
+        if k.startswith("_") or _es_gs_automatica(data, k):
             continue
         if isinstance(v, list) and v:
             return True
@@ -2763,7 +2768,8 @@ def tiene_valores_digitados(data):
     """True si el laboratorista ya digitó algo del ensayo: un número, el número de un recipiente (aunque lleve letras), lecturas de la máquina o una
     foto. Escoger equipos, la norma, el método o dejar los valores por defecto NO cuenta: mientras no haya nada digitado, el ensayo sigue "sin iniciar"
     (rojo); al digitar lo primero pasa a "en ejecución" (naranja) y, si se borra todo, vuelve a rojo."""
-    return any(_es_valor_digitado(k, v) for k, v in (data or {}).items())
+    data = data or {}
+    return any(_es_valor_digitado(k, v) and not _es_gs_automatica(data, k) for k, v in data.items())
 
 
 def fecha_ejecucion_informe(muestra, datas):
@@ -14887,7 +14893,20 @@ def resultados_colapso(data):
     return filas
 
 
-def render_colapso_form(data, assay_id):
+def col_gs_de_gravedad(muestra_id):
+    """Gs del ensayo de Gravedad específica de la misma muestra, como texto; "" si todavía no se puede calcular. En arcillas y limos es la corregida
+    a 20 °C (INV E-128); en finos, la densidad relativa aparente (INV E-222). El ensayo solo de gruesos no sirve para este anillo."""
+    ensayo = get_assay(muestra_id, "gravedad-especifica") if muestra_id else None
+    datos = (ensayo or {}).get("data") or {}
+    sel = datos.get("gesp_sel", GESP_OPCIONES[0])
+    if sel == GESP_OPCIONES[1]:
+        return ""
+    modo, etiqueta = (("arcilla", "Gravedad específica corregida a 20 °C") if sel == GESP_OPCIONES[3]
+                      else ("fino", "Densidad relativa aparente"))
+    return dict(resultados_gravedad(datos, modo)).get(etiqueta, "")
+
+
+def render_colapso_form(data, assay_id, muestra_id=None):
 
     def _campo(key, label, placeholder="0.00", destino=None):
         if destino is None:
@@ -14913,7 +14932,20 @@ def render_colapso_form(data, assay_id):
         st.markdown(card_header_html("straighten", "Datos de la Muestra"), unsafe_allow_html=True)
         for key, label in COL_CAMPOS_ANILLO:
             _campo(key, label)
-        _campo("col_gs", "Gravedad específica, Gs", placeholder="2.65")
+        llave = f"col_gs_{assay_id}"
+        en_casilla = st.session_state.get(llave, data.get("col_gs", ""))
+        gs = col_gs_de_gravedad(muestra_id)
+        if gs and (not en_casilla or en_casilla == data.get("_col_gs_auto")):   # lo digitado a mano no se pisa
+            en_casilla = data["_col_gs_auto"] = gs
+        if llave not in st.session_state or st.session_state[llave] != en_casilla:
+            st.session_state[llave] = en_casilla
+        row = st.columns([2.2, 1])
+        row[0].markdown('<div style="padding-top:8px;">Gravedad específica, Gs</div>', unsafe_allow_html=True)
+        data["col_gs"] = row[1].text_input("Gravedad específica, Gs", key=llave, label_visibility="collapsed", placeholder="2.65")
+        if gs:
+            st.caption(f"Gs tomada del ensayo de Gravedad específica de esta muestra: {gs}."
+                       if data["col_gs"] == gs else
+                       f"El ensayo de Gravedad específica de esta muestra da {gs}; se usa lo digitado aquí.")
     with st.container(border=True):
         st.markdown(card_header_html("water_drop", "Humedad de la Muestra"), unsafe_allow_html=True)
         head = st.columns([2, 1, 1])
@@ -16896,7 +16928,7 @@ def render_assay_form(prueba=False):
         elif assay["tipo"] == "desgaste-angeles":
             render_desgaste_angeles_form(data, assay_id)
         elif assay["tipo"] == "colapso":
-            render_colapso_form(data, assay_id)
+            render_colapso_form(data, assay_id, muestra_id)
 
         # Si el suelo no tiene límites, las observaciones traen por defecto la razón (se puede cambiar); no se pisa lo que ya esté escrito.
         obs_inicial = assay.get("observations", "")
@@ -16946,7 +16978,8 @@ def render_assay_form(prueba=False):
         # Una casilla que todavía no existía en lo guardado y sigue VACÍA (p. ej. un campo nuevo del formulario) no es un cambio: antes solo abrir un
         # ensayo viejo ya lo guardaba (y quien solo miró quedaba como el último que lo editó).
         _cambios = {k: v for k, v in data.items()
-                    if (k in _snap and _snap[k] != v) or ((k not in _snap or k not in _base) and v not in ("", None, [], {}))}
+                    if (k in _snap and _snap[k] != v) or ((k not in _snap or k not in _base) and v not in ("", None, [], {}))
+                    or (k in ("col_gs", "_col_gs_auto") and _base.get(k) != v)}
         _quitados = [k for k in _snap if k not in data and k in _base]
         def _mezclar(base):
             mezcla = dict(base)
@@ -16973,7 +17006,9 @@ def render_assay_form(prueba=False):
         # (Entrar a mirar un ensayo NO lo guarda: antes bastaba con que otra persona lo abriera para que quedara su nombre como el último.)
         # Solo se escribe si la persona cambió algo (o hay un valor digitado nuevo). Los valores que el formulario pone por defecto (la norma, los
         # equipos…) no provocan por sí solos un guardado al abrir el ensayo: viajan con el siguiente guardado de verdad.
-        _hay_cambio_real = bool(_quitados) or any((k in _snap and _snap[k] != v) or _es_valor_digitado(k, v) for k, v in _cambios.items())
+        _hay_cambio_real = bool(_quitados) or any((k in _snap and _snap[k] != v) or (_es_valor_digitado(k, v) and not _es_gs_automatica(data, k))
+                                                  or (k == "col_gs" and _base.get(k) != v and tiene_valores_digitados(_base))
+                                                  for k, v in _cambios.items())
         if not autoguardado_bloqueado and ((_hay_cambio_real and data_guardar != assay.get("data", {}))
                                            or observations != assay.get("observations", "")):
             # La copia del ensayo que trae esta pantalla puede estar vieja (el mismo ensayo abierto en otra pestaña, tableta o por otra persona que ya
