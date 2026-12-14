@@ -6164,9 +6164,6 @@ def _boton_agregar_perforacion(codigo, project, perforaciones):
             db.restore_or_create_perforacion(project["id"], tipo, consecutivo, codigo_perf)
             st.session_state.selected_perforacion = codigo_perf
             navigate("perforacion-detail")
-        st.caption("Para cargar una orden ya diligenciada (Excel GDA-FL-003):")
-        if st.button("Importar desde Excel", key=f"importar_orden_{codigo}", icon=":material/upload_file:", use_container_width=True):
-            navigate("bitacora")
 
 
 def render_project_detail():
@@ -6287,7 +6284,13 @@ def render_project_detail():
                 )
 
     if st.session_state.role == "jefe":
-        _boton_agregar_perforacion(codigo, project, perforaciones)
+        c_perf, c_bit = st.columns(2)
+        with c_perf:
+            _boton_agregar_perforacion(codigo, project, perforaciones)
+        with c_bit:
+            if st.button("Editar bitácora de orden" if perforaciones else "Generar bitácora de orden", key=f"bitacora_{codigo}", type="primary",
+                         icon=":material/edit_document:", use_container_width=True):
+                navigate("bitacora")
 
     if st.session_state.role in ("jefe", "ingeniero"):
         with st.container(border=True):
