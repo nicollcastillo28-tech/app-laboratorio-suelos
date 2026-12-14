@@ -10660,8 +10660,8 @@ def campos_faltantes(tipo, data):
     faltan = [(key, label) for key, label in campos if not str(data.get(key, "")).strip()]
     if tipo == "expansion-lambe" and not any(str(data.get(f"lam_carga_{t}", "")).strip() for t in (0, 1, 3, 6, 12, 30, 60, 90, 120)):
         faltan.append(("lam_carga_120", "Lecturas de la celda de carga (al menos una)"))
-    if tipo == "colapso" and not data.get("col_maq_4"):   # el escalón de 4 kg da la deformación después de inundar
-        faltan.append(("col_maq_4", "Lecturas de la máquina del escalón de 4 kg"))
+    if tipo == "colapso":   # los tres escalones inundados van con sus lecturas (el de 4 kg da además el potencial de colapso)
+        faltan += [(f"col_maq_{kg}", f"Lecturas de la máquina del escalón de {kg} kg") for kg in COL_ETAPAS if not data.get(f"col_maq_{kg}")]
     if tipo == "materia-organica" and not data.get("mo_equipos"):   # sin equipo escogido no se puede enviar a revisión
         faltan.append(("mo_equipos", "Equipos utilizados (escoge al menos uno)"))
     vistos = {k for k, _l in faltan}
@@ -14976,7 +14976,7 @@ def render_colapso_form(data, assay_id, muestra_id=None):
     with st.container(border=True):
         st.markdown(card_header_html("show_chart", "Etapa de Inundación: Lecturas de la Máquina"), unsafe_allow_html=True)
         st.caption("Sube el Excel que arroja la máquina (hoja \"Data2\", columna D) de cada escalón: se guardan las lecturas y van a la hoja "
-                   "\"DATOS MAQUINA\" del Excel que descargas. Un archivo por escalón; un escalón sin archivo no sale en el Excel. "
+                   "\"DATOS MAQUINA\" del Excel que descargas. Un archivo por escalón; para enviar a revisión hacen falta los tres. "
                    "El √t90 (√min) es opcional: se lee en la curva de cada escalón y, si lo digitas, el Excel calcula su Cv.")
         cols = st.columns(len(COL_ETAPAS))
         for col, kg in zip(cols, COL_ETAPAS):
