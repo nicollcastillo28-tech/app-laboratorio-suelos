@@ -9,6 +9,7 @@ auth.uid() se apliquen a la persona correcta.
 import streamlit as st
 from postgrest.exceptions import APIError
 from supabase import Client, create_client
+from supabase_auth.errors import AuthError as _ErrorDeSesion, AuthRetryableError as _ErrorPasajero
 
 AUTH_DOMAIN = "geodelta-lab.local"  # dominio ficticio: la persona solo ve/escribe un código corto
 
@@ -49,17 +50,35 @@ def _refresh_if_needed(client: Client):
     app activamente. `_tokens_rotated` es la señal que app.py revisa en cada rerun para
     volver a guardar la cookie con los tokens vigentes (ver router principal)."""
     import time
-    session = client.auth.get_session()
-    if session is None:
-        return
-    expires_at = getattr(session, "expires_at", None)
-    if expires_at is not None and expires_at - time.time() > 60:
-        return
     try:
+        session = client.auth.get_session()   # si el token ya venció, aquí mismo lo renueva (y puede fallar)
+        if session is None:
+            return
+        expires_at = getattr(session, "expires_at", None)
+        if expires_at is not None and expires_at - time.time() > 60:
+            return
         client.auth.refresh_session()
         st.session_state["_tokens_rotated"] = True
-    except Exception:
-        sign_out()
+    except _ErrorPasajero:
+        return   # fallo de red: no se saca a nadie; se reintenta en la siguiente operación
+    except _ErrorDeSesion:
+        _sesion_caducada()
+
+
+def _sesion_caducada():
+    """Supabase ya no acepta la sesión (se cerró en otro equipo, o el token ya se había renovado en otra pestaña). Se descarta el cliente y se vuelve
+    a correr la app: primero intenta entrar con la cookie del navegador, que puede tener tokens más nuevos; si no, muestra el inicio de sesión. No se
+    llama a sign_out(): cerraría la sesión en todos los equipos."""
+    import time
+    seguidas = time.monotonic() - st.session_state.get("_caducada_ts", -1e9) < 60
+    st.session_state["_caducada_ts"] = time.monotonic()
+    st.session_state.pop("sb_client", None)
+    st.session_state.role = None
+    st.session_state.profile = None
+    st.session_state["_datos_modo"] = None
+    st.session_state["_cookie_restore_attempted"] = seguidas   # dos veces seguidas: ya no se reintenta con la cookie
+    st.session_state["_aviso_sesion_caducada"] = True
+    st.rerun()
 
 
 def sign_in(codigo: str, password: str) -> dict:

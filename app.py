@@ -4052,6 +4052,8 @@ def render_login():
         with st.container(border=True, key="login-card"):
             st.markdown("#### Bienvenido de nuevo")
             st.caption("Ingresa tu código de usuario y tu clave para acceder al sistema.")
+            if st.session_state.pop("_aviso_sesion_caducada", False):
+                st.info("Tu sesión venció o se cerró desde otro equipo. Vuelve a ingresar; lo que ya se había guardado sigue guardado.")
             codigo_recordado = cookie_manager.get("gdl_user") or ""
             # Dentro de un st.form (un <form> real, con Enter para ingresar) y con los atributos autocomplete
             # estándar: con autocomplete="off" en el usuario y el valor por defecto de Streamlit en la clave
@@ -6149,6 +6151,24 @@ def _render_perforaciones_compactas(codigo, perforaciones):
                     navigate("muestra-detail")
 
 
+def _boton_agregar_perforacion(codigo, project, perforaciones):
+    """«Agregar perforación» en el proyecto (solo el Jefe): se escoge el tipo, se crea y se entra a ella para ponerle las muestras."""
+    with st.popover("Agregar perforación", icon=":material/add:", type="primary", use_container_width=True):
+        tipo = st.selectbox("Tipo de perforación", list(TIPO_PERFORACION_PREFIX.keys()), key=f"nueva_perf_tipo_{codigo}")
+        consecutivo = len([p for p in perforaciones if p["tipo"] == tipo]) + 1
+        nombres = {p["codigo"].strip().upper() for p in perforaciones}
+        while f"{TIPO_PERFORACION_PREFIX[tipo]}{consecutivo}".upper() in nombres:   # con perforaciones renombradas el nombre puede estar tomado
+            consecutivo += 1
+        codigo_perf = f"{TIPO_PERFORACION_PREFIX[tipo]}{consecutivo}"
+        if st.button(f"Crear {codigo_perf}", key=f"crear_perf_{codigo}", type="primary", use_container_width=True):
+            db.restore_or_create_perforacion(project["id"], tipo, consecutivo, codigo_perf)
+            st.session_state.selected_perforacion = codigo_perf
+            navigate("perforacion-detail")
+        st.caption("Para cargar una orden ya diligenciada (Excel GDA-FL-003):")
+        if st.button("Importar desde Excel", key=f"importar_orden_{codigo}", icon=":material/upload_file:", use_container_width=True):
+            navigate("bitacora")
+
+
 def render_project_detail():
     codigo = st.session_state.selected_codigo
     project = get_project(codigo)
@@ -6266,6 +6286,9 @@ def render_project_detail():
                     unsafe_allow_html=True,
                 )
 
+    if st.session_state.role == "jefe":
+        _boton_agregar_perforacion(codigo, project, perforaciones)
+
     if st.session_state.role in ("jefe", "ingeniero"):
         with st.container(border=True):
             st.markdown(f'<div class="section-title" style="border-bottom:none;margin-bottom:0;padding-bottom:0;">'
@@ -6326,17 +6349,10 @@ def render_project_detail():
                     </div>
                 ''', unsafe_allow_html=True)
 
-    if st.session_state.role == "jefe":
-        tiene_bitacora = bool(perforaciones)
-        label_bitacora = "Editar bitácora de orden" if tiene_bitacora else "Generar bitácora de orden"
-        icon_bitacora = "edit_document" if tiene_bitacora else "assignment"
-        if st.button(label_bitacora, type="primary", icon=f":material/{icon_bitacora}:", use_container_width=True):
-            navigate("bitacora")
-
     st.markdown(f'<div class="section-title">Perforaciones realizadas ({len(perforaciones)} elemento(s) identificado(s))</div>',
                 unsafe_allow_html=True)
     if not perforaciones:
-        st.info("Este proyecto todavía no tiene perforaciones. Usa la Bitácora para agregarlas.")
+        st.info("Este proyecto todavía no tiene perforaciones. Usa «Agregar perforación».")
     # Vista por defecto: la tarjeta completa de cada perforación. Con más de 3 se puede cambiar a una lista compacta (una fila por perforación) y
     # elegir debajo de cuál ver la tarjeta.
     perforaciones_tarjeta = perforaciones
@@ -6774,7 +6790,7 @@ def render_perforacion_detail():
         </div>
     ''', unsafe_allow_html=True)
     if not muestras:
-        st.info("Esta perforación todavía no tiene muestras. Usa la Bitácora para agregarlas.")
+        st.info("Esta perforación todavía no tiene muestras. Usa «Nueva muestra» para agregarlas.")
     else:
         with st.container(border=True):
             _render_tabla_muestras_con_semaforo(muestras, codigo, perf_codigo)
