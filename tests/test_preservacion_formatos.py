@@ -20,7 +20,7 @@ S = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
 class FormatosOficialesTest(unittest.TestCase):
     def test_archivos_identicos_a_los_originales_entregados(self):
         registros = json.loads((ROOT / 'templates/formatos_origen.json').read_text(encoding='utf-8'))
-        self.assertEqual(len(registros), 22)   # con GDA-FLC-032 (caras fracturadas), 024 (expansión Lambe) y 044 (desgaste Los Ángeles)
+        self.assertEqual(len(registros), 23)   # con GDA-FLC-032 (caras fracturadas), 024 (expansión Lambe), 044 (desgaste Los Ángeles) y 040 (potencial de colapso)
         for registro in registros:
             with self.subTest(formato=registro['destino']):
                 digest = hashlib.sha256((ROOT / 'templates' / registro['destino']).read_bytes()).hexdigest()

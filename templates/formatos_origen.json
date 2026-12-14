@@ -130,5 +130,11 @@
     "origen": "GDA-FLC-044 INFORME DE RESULTADOS DESGASTE EN LA MAQUINA DE LOS ANGELES.xlsx",
     "destino": "GDA-FLC-044_desgaste_los_angeles.xlsx",
     "sha256": "e18fafced35ab8fa6e3425bddcf3aa40c8ba64385efcdecb0318dcdd9526830b"
+  },
+  {
+    "codigo": "GDA-FLC-040",
+    "origen": "GDA-FLC-040 INFORME DE RESULTADOS MEDIDA DEL POTENCIAL DE COLAPSO.xlsx",
+    "destino": "GDA-FLC-040_potencial_colapso.xlsx",
+    "sha256": "b98e7f36ded8a5df0d1583ce0189f5b4e84b85f931e616ec274407fab08bae4e"
   }
 ]
