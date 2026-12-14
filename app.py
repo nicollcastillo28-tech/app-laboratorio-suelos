@@ -16033,6 +16033,37 @@ def render_read_only_summary(tipo, data, laboratorista="—", muestra_id=None):
                 st.markdown(param_table_html([(label, data.get(key)) for key, label in GESP_ARCILLA_CAMPOS]), unsafe_allow_html=True)
             equipos += data.get("gesp_finos_equipos", [])
         norma = data.get("gesp_norma", "—")
+    elif tipo == "colapso":
+        with st.container(border=True):
+            st.markdown(card_header_html("straighten", "Condiciones y Datos de la Muestra"), unsafe_allow_html=True)
+            filas_col = [("Método del ensayo", data.get("col_metodo")), ("Condición inicial del ensayo", data.get("col_condicion")),
+                         ("Equipo utilizado", data.get("col_equipo"))]
+            filas_col += [(label, data.get(key)) for key, label in COL_CAMPOS_ANILLO]
+            filas_col.append(("Gravedad específica, Gs", data.get("col_gs")))
+            st.markdown(param_table_html(filas_col), unsafe_allow_html=True)
+        with st.container(border=True):
+            st.markdown(card_header_html("water_drop", "Humedad de la Muestra"), unsafe_allow_html=True)
+            st.markdown(param_table_ncol_html(("PARÁMETRO", "INICIAL", "FINAL"),
+                                              [(label, data.get(f"col_ini_{campo}"), data.get(f"col_fin_{campo}")) for campo, label in COL_HUMEDAD_FILAS]),
+                        unsafe_allow_html=True)
+        with st.container(border=True):
+            st.markdown(card_header_html("speed", "Etapa Seca (antes de inundar)"), unsafe_allow_html=True)
+            st.markdown(param_table_ncol_html(("CARGA (kg)", "FUERZA (N)", "LECTURA (mm)"),
+                                              [(kg, col_kg_a_n(kg), data.get(f"col_def_{n}")) for n, _fila, kg in COL_ETAPAS_SECAS]),
+                        unsafe_allow_html=True)
+        with st.container(border=True):
+            st.markdown(card_header_html("show_chart", "Etapa de Inundación: Lecturas de la Máquina"), unsafe_allow_html=True)
+            filas_maq = []
+            for kg in COL_ETAPAS:
+                pts = data.get(f"col_maq_{kg}")
+                filas_maq.append((f"{kg} kg", f"{len(pts)} lecturas, hasta {pts[-1][0] / 60:.0f} min" if pts else None, data.get(f"col_raiz_{kg}")))
+            st.markdown(param_table_ncol_html(("ESCALÓN", "LECTURAS CARGADAS", "√t90 (√min)"), filas_maq), unsafe_allow_html=True)
+        resultados = resultados_colapso(data)
+        if resultados:
+            with resultados_desplegable("Resultados: potencial de colapso"):
+                st.markdown(param_table_html(resultados, header_left="RESULTADO", header_right="VALOR"), unsafe_allow_html=True)
+        equipos, norma = data.get("col_equipos", []), data.get("col_norma", "—")
+
     else:  # "corte-directo"
         with st.container(border=True):
             st.markdown(card_header_html("science", "Datos del Ensayo"), unsafe_allow_html=True)
