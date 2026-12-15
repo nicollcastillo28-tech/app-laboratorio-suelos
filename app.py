@@ -11655,6 +11655,19 @@ def resultados_gravedad(data, modo):
             ("Gravedad específica corregida a 20 °C", fmt_num(gt * dens_k[1], 4))]
 
 
+def gesp_resultados_por_ensayo(data):
+    """[(título, filas)] de los ensayos de gravedad específica que se hicieron (finos, gruesos o los dos; o arcillas y limos)."""
+    sel = data.get("gesp_sel", GESP_OPCIONES[0])
+    salida = []
+    if sel in (GESP_OPCIONES[0], GESP_OPCIONES[2]):
+        salida.append(("Agregado fino (pasa el tamiz No. 4)", resultados_gravedad(data, "fino")))
+    if sel in (GESP_OPCIONES[1], GESP_OPCIONES[2]):
+        salida.append(("Agregado grueso (retiene el tamiz No. 4)", resultados_gravedad(data, "grueso")))
+    if sel == GESP_OPCIONES[3]:
+        salida.append(("Arcillas y limos (INV E-128)", resultados_gravedad(data, "arcilla")))
+    return salida
+
+
 def gesp_pct_retenido_no4(data, muestra_id=None):
     """(% retenido en el tamiz No. 4, origen) para la gravedad específica en arcillas y limos: lo digitado en el ensayo o, si no se digitó,
     el % de grava de la Granulometría de la misma muestra (100 − % que pasa el No. 4). (None, None) si no hay de dónde sacarlo."""
@@ -16035,6 +16048,13 @@ def render_read_only_summary(tipo, data, laboratorista="—", muestra_id=None):
                 st.markdown(card_header_html("science", "Gravedad Específica relativa en arcillas y limos (INV E-128-13)"), unsafe_allow_html=True)
                 st.markdown(param_table_html([(label, data.get(key)) for key, label in GESP_ARCILLA_CAMPOS]), unsafe_allow_html=True)
             equipos += data.get("gesp_finos_equipos", [])
+        por_ensayo = gesp_resultados_por_ensayo(data)
+        if por_ensayo:
+            with resultados_desplegable():
+                for titulo, f in por_ensayo:
+                    if len(por_ensayo) > 1:
+                        st.markdown(f"**{titulo}**")
+                    st.markdown(param_table_html(f or [("Resultado", "—")], header_left="RESULTADO", header_right="VALOR"), unsafe_allow_html=True)
         norma = data.get("gesp_norma", "—")
     elif tipo == "colapso":
         with st.container(border=True):
@@ -16145,6 +16165,12 @@ def render_resultados_ensayo(tipo, data, muestra):
         resultados_corte_directo(data)
     elif tipo == "materia-organica":
         filas(resultados_materia_organica(data))
+    elif tipo == "gravedad-especifica":
+        por_ensayo = gesp_resultados_por_ensayo(data)
+        for titulo, f in por_ensayo:
+            if len(por_ensayo) > 1:
+                st.markdown(f"**{titulo}**")
+            filas(f)
     elif tipo == "expansion-lambe":
         filas(resultados_expansion_lambe(data))
         grafica_expansion_lambe(data)
