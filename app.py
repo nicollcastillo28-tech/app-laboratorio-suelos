@@ -17059,7 +17059,8 @@ def render_assay_form(prueba=False):
         # ensayo viejo ya lo guardaba (y quien solo miró quedaba como el último que lo editó).
         _cambios = {k: v for k, v in data.items()
                     if (k in _snap and _snap[k] != v) or ((k not in _snap or k not in _base) and v not in ("", None, [], {}))
-                    or (k in ("col_gs", "_col_gs_auto") and _base.get(k) != v)}
+                    or (k in ("col_gs", "_col_gs_auto") and _base.get(k) != v)
+                    or (_base.get(k) == "" and v not in ("", None, [], {}))}
         _quitados = [k for k in _snap if k not in data and k in _base]
         def _mezclar(base):
             mezcla = dict(base)
@@ -17170,6 +17171,11 @@ def render_assay_form(prueba=False):
                 base = assay.get("data") or {}
             return {**_mezclar(base), **(extra or {})}
 
+        def _lo_que_se_ve():
+            """Todo lo que hay digitado en la pantalla. Guardar y enviar lo incluyen completo: los campos obligatorios se revisan sobre la pantalla,
+            así que si aquí solo fueran «los cambios», se podía enviar un ensayo con datos visibles que nunca llegaban a la base."""
+            return {k: v for k, v in data.items() if v not in ("", None, [], {})}
+
         # Mientras se digita, las alertas («Consultar resultados», incoherencias con los límites) van AQUÍ, justo encima de «Enviar a revisión»:
         # arriba del formulario quedaban fuera de la vista y se podía enviar sin verlas.
         st.markdown("<br>", unsafe_allow_html=True)
@@ -17182,7 +17188,7 @@ def render_assay_form(prueba=False):
                 st.session_state[f"_intento_mal_digitado_{assay_id}"] = True
                 st.rerun()
             if guardar_cambios:
-                data_guardar = _datos_frescos()
+                data_guardar = _datos_frescos(_lo_que_se_ve())
                 try:
                     with st.spinner("Guardando…"):
                         db.update_assay_data(assay["id"], data=data_guardar, observations=observations, laboratorist=laboratorist, status="finalizado", editado_por=actor_edicion)
@@ -17197,7 +17203,7 @@ def render_assay_form(prueba=False):
         col1, col2 = st.columns(2) if not supervisor_edita else (st.container(), st.container())
         with col1:
             if not supervisor_edita and st.button("Guardar borrador", use_container_width=True, icon=":material/save:"):
-                data_guardar = _datos_frescos()
+                data_guardar = _datos_frescos(_lo_que_se_ve())
                 try:
                     with st.spinner("Guardando…"):
                         estado_borrador = "en-proceso" if tiene_valores_digitados(data) else "sin-iniciar"
@@ -17222,7 +17228,7 @@ def render_assay_form(prueba=False):
                     st.rerun()
                 else:
                     st.session_state.pop(intento_incompleto_key, None)
-                    data_guardar = _datos_frescos()
+                    data_guardar = _datos_frescos(_lo_que_se_ve())
                     data_guardar.pop("_no_realizado", None)          # se envía con datos: sí se realizó (aunque antes se hubiera marcado
                     data_guardar.pop("_motivo_no_realizado", None)   # «no se pudo realizar»), y así sale su Excel
                     ya_estaba_finalizado = assay["status"] == "finalizado"
