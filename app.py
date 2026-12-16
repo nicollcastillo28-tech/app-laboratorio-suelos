@@ -16679,8 +16679,12 @@ def render_assay_form(prueba=False):
     read_only = ((es_supervisor and not supervisor_edita and not jefe_trabaja) or lab_entregado
                  or (st.session_state.role == "laboratorista" and project_status(codigo) == "ejecutado"))
 
+    st.session_state.pop("_atras_tras_guardar", None)
     if not prueba and _boton_atras():
-        go_back(fallback="muestra-detail")
+        if read_only:
+            go_back(fallback="muestra-detail")
+        else:   # se sale DESPUÉS del autoguardado: lo último digitado (sin salir de la casilla) llega en esta misma corrida
+            st.session_state["_atras_tras_guardar"] = True
     puede_descargar = es_supervisor or prueba
 
     st.markdown(f"## {ASSAY_LABELS[assay['tipo']]}")
@@ -17148,6 +17152,8 @@ def render_assay_form(prueba=False):
             st.session_state[_snap_key] = dict(data)   # lo que muestran los campos ya quedó atendido; el próximo cambio se mide contra esto
         if st.session_state.get("_nav_tras_guardar"):   # «Ir a la muestra» / «Ir al proyecto» flotantes: se va después de guardar lo último digitado
             navigate(st.session_state.pop("_nav_tras_guardar"))
+        if st.session_state.pop("_atras_tras_guardar", False) and _guardado_ok:   # «← Atrás»; si no se pudo guardar, se queda en el ensayo
+            go_back(fallback="muestra-detail")
         _hora_guardado = st.session_state.get(f"_guardado_{assay_id}")
         st.markdown(f'<div class="timestamp-caption">{icon("cloud_done", size=13)} Los cambios se guardan automáticamente mientras digitas.'
                     + (f' <b>Último guardado: {_hora_guardado}</b>' if _hora_guardado else "") + '</div>', unsafe_allow_html=True)
@@ -17918,7 +17924,12 @@ else:
         tokens_vigentes = db.get_session_tokens()
         if tokens_vigentes:
             _set_session_cookie(tokens_vigentes["access_token"], tokens_vigentes["refresh_token"])
-    render_topbar()
+    # En el ensayo la barra de arriba se dibuja DESPUÉS del formulario (en su mismo sitio): así sus botones de navegación actúan cuando lo
+    # último digitado ya se guardó, y no antes.
+    barra = st.container()
+    if st.session_state.screen != "assay-form":
+        with barra:
+            render_topbar()
     SCREENS = {
         "home": render_home, "new-project": render_new_project, "project-detail": render_project_detail,
         "edit-project": render_edit_project,
@@ -17930,7 +17941,11 @@ else:
         "pruebas": render_pruebas,
     }
     _t_pantalla = time.perf_counter()
-    SCREENS.get(st.session_state.screen, render_home)()
+    pantalla = st.session_state.screen
+    SCREENS.get(pantalla, render_home)()
+    if pantalla == "assay-form":
+        with barra:
+            render_topbar()
     render_bottomnav()
     if st.query_params.get("medir"):   # medición de velocidad: agregar ?medir=1 a la dirección de la app para ver cuánto tarda cada parte
         st.caption(f"⏱ Datos: {_t_datos * 1000:.0f} ms · Pantalla: {(time.perf_counter() - _t_pantalla) * 1000:.0f} ms")
