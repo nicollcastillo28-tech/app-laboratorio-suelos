@@ -159,6 +159,7 @@ TEMPLATE_SOLIDEZ_SULFATOS = os.path.join(BASE_DIR, "templates", "GDA-FLC-033_sol
 TEMPLATE_TERRONES_ARCILLA = os.path.join(BASE_DIR, "templates", "GDA-FLC-034_terrones_arcilla.xlsx")
 TEMPLATE_ALARGAMIENTO_APLANAMIENTO = os.path.join(BASE_DIR, "templates", "GDA-FLC-026_alargamiento_aplanamiento.xlsx")
 TEMPLATE_CARAS_FRACTURADAS = os.path.join(BASE_DIR, "templates", "GDA-FLC-032_caras_fracturadas.xlsx")
+TEMPLATE_EXPANSION_LIBRE = os.path.join(BASE_DIR, "templates", "GDA-FLC-012_expansion_libre.xlsx")
 TEMPLATE_EXPANSION_LAMBE = os.path.join(BASE_DIR, "templates", "GDA-FLC-024_expansion_lambe.xlsx")
 TEMPLATE_DESGASTE_ANGELES = os.path.join(BASE_DIR, "templates", "GDA-FLC-044_desgaste_los_angeles.xlsx")
 TEMPLATE_COLAPSO = os.path.join(BASE_DIR, "templates", "GDA-FLC-040_potencial_colapso.xlsx")
@@ -1147,7 +1148,7 @@ SIEVES = [
     ("s_60", "No. 60", "0.25", "E32"), ("s_100", "No. 100", "0.149", "E33"), ("s_200", "No. 200", "0.075", "E34"),
 ]
 
-ASSAY_LABELS = {"granulometria": "Granulometría", "humedad": "Contenido de humedad", "masa-unitaria": "Peso unitario", "limites": "Límites de Atterberg", "pasa200": "Pasa 200", "cbr": "CBR", "corte-directo": "Corte Directo", "gravedad-especifica": "Gravedad específica", "proctor": "Proctor", "materia-organica": "Materia orgánica", "limite-contraccion": "Límite de contracción", "consolidacion": "Consolidación", "compresion-inconfinada": "Compresión inconfinada", "compresion-roca": "Compresión en roca", "carga-puntual": "Carga puntual", "solidez-sulfatos": "Solidez en sulfatos", "terrones-arcilla": "Terrones de arcilla", "alargamiento-aplanamiento": "Alargamiento y aplanamiento", "caras-fracturadas": "Caras fracturadas", "expansion-lambe": "Expansión Lambe", "desgaste-angeles": "Desgaste Los Ángeles", "colapso": "Potencial de colapso"}
+ASSAY_LABELS = {"granulometria": "Granulometría", "humedad": "Contenido de humedad", "masa-unitaria": "Peso unitario", "limites": "Límites de Atterberg", "pasa200": "Pasa 200", "cbr": "CBR", "corte-directo": "Corte Directo", "gravedad-especifica": "Gravedad específica", "proctor": "Proctor", "materia-organica": "Materia orgánica", "limite-contraccion": "Límite de contracción", "consolidacion": "Consolidación", "compresion-inconfinada": "Compresión inconfinada", "compresion-roca": "Compresión en roca", "carga-puntual": "Carga puntual", "solidez-sulfatos": "Solidez en sulfatos", "terrones-arcilla": "Terrones de arcilla", "alargamiento-aplanamiento": "Alargamiento y aplanamiento", "caras-fracturadas": "Caras fracturadas", "expansion-lambe": "Expansión Lambe", "expansion-libre": "Expansión libre", "desgaste-angeles": "Desgaste Los Ángeles", "colapso": "Potencial de colapso"}
 # Título oficial de cada ensayo, tal como está en el encabezado de su plantilla de Excel (los mismos nombres y normas), para mostrarlo en la
 # pantalla del ensayo y que no diga solo "CBR". Los ensayos que cambian de título según lo que se elige adentro (método, norma, tipo de gravedad
 # específica) se resuelven en titulo_oficial_ensayo.
@@ -1172,6 +1173,7 @@ TITULOS_ENSAYO = {
     "alargamiento-aplanamiento": "ÍNDICES DE APLANAMIENTO Y DE ALARGAMIENTO DE LOS AGREGADOS PARA CARRETERAS INV E – 230 – 13",
     "caras-fracturadas": "PORCENTAJE DE PARTÍCULAS FRACTURADAS EN UN AGREGADO GRUESO INV E – 227 – 13",
     "expansion-lambe": "DETERMINACIÓN DEL POTENCIAL DE CAMBIO VOLUMÉTRICO DE UN SUELO EMPLEANDO EL APARATO DE LAMBE INV E – 120 – 13",
+    "expansion-libre": "ÍNDICE DE EXPANSIÓN LIBRE (IEL) INV E – 132 – 13",
     "desgaste-angeles": "RESISTENCIA A LA DEGRADACIÓN DE LOS AGREGADOS POR MEDIO DE LA MÁQUINA DE LOS ÁNGELES INV E – 218 – 13 / E – 219 – 13",
     "colapso": "MEDIDA DEL POTENCIAL DE COLAPSO DE UN SUELO PARCIALMENTE SATURADO INV E – 157 – 13",
 }
@@ -1223,6 +1225,7 @@ NORMAS_ENSAYO = {
     "alargamiento-aplanamiento": ["INV E-230-13"],
     "caras-fracturadas": ["INV E-227-13", "ASTM D5821"],
     "expansion-lambe": ["INV E-120-13"],
+    "expansion-libre": ["INV E-132-13"],
     "desgaste-angeles": ["INV E-218-13", "INV E-219-13"],
     "colapso": ["INV E-157-13"],
 }
@@ -1921,7 +1924,7 @@ BITACORA_ENSAYOS = [
     "Peso unitario", "Gravedad específica", "Consolidación", "Corte CD", "Corte CU", "Corte UU",
     "Carga puntual", "Solidez en sulfatos", "Terrones de arcilla", "Alargamiento y aplanamiento",
     "Caras fracturadas", "Azul de metileno", "Desgaste", "Micro deval", "Angularidad",
-    "Expansión Lambe", "Potencial de colapso", "Hidrometría", "Otro",
+    "Expansión Lambe", "Expansión libre", "Potencial de colapso", "Hidrometría", "Otro",
 ]
 SUPPORTED_ASSAY_MAP = {
     "Granulometría": "granulometria", "Humedad": "humedad", "Peso unitario": "masa-unitaria",
@@ -1945,6 +1948,7 @@ SUPPORTED_ASSAY_MAP = {
     "Alargamiento y aplanamiento": "alargamiento-aplanamiento",
     "Caras fracturadas": "caras-fracturadas",
     "Expansión Lambe": "expansion-lambe",
+    "Expansión libre": "expansion-libre",
     "Desgaste": "desgaste-angeles",
     "Potencial de colapso": "colapso",
 }
@@ -8408,7 +8412,10 @@ def generar_excel_bitacora_orden(project, filas, tipos_usados):
             col = BITACORA_XLSX_ENSAYO_COL.get(label)
             if activo and col:
                 ws[f"{col}{r}"] = "X"
-        ws[f"AH{r}"] = fila.get("observaciones") or ""
+        obs_orden = fila.get("observaciones") or ""
+        if fila.get("ensayos", {}).get("Expansión libre"):   # la orden GDA-FL-003 no trae columna para este ensayo
+            obs_orden = f"{obs_orden} Ensayo adicional: Expansión libre.".strip()
+        ws[f"AH{r}"] = obs_orden
 
     bio = BytesIO()
     wb.save(bio)
@@ -10556,6 +10563,8 @@ CAMPOS_REQUERIDOS_POR_TIPO = {
         ("lam_hum_seco_14", "Humedad de compactación — Masa suelo seco + recipiente (g)"),
         ("lam_hum_masa_rec", "Humedad de compactación — Masa del recipiente (g)"),
     ],
+    "expansion-libre": [("iel_agua_ini", "Volumen en agua, inicial (ml)"), ("iel_agua_fin", "Volumen en agua, final (ml)"),
+                        ("iel_ker_ini", "Volumen en kerosene, inicial (ml)"), ("iel_ker_fin", "Volumen en kerosene, final (ml)")],
     "desgaste-angeles": [("dg_1_grad", "Gradación usada (prueba N1)"), ("dg_1_p1", "P1 (g), prueba N1"), ("dg_1_p2", "P2 (g), prueba N1")],
     "colapso": [("col_diametro", "Diámetro del anillo (cm)"), ("col_altura", "Altura inicial de la muestra (cm)"),
                 ("col_masa_anillo", "Masa del anillo (g)"), ("col_masa_ini", "Masa del anillo + muestra inicial (g)"),
@@ -15237,6 +15246,82 @@ EXCEL_LOTE_CONFIG.update(_PAQUETES_UNA_HOJA)
 EXCEL_INDIVIDUAL_CONFIG.update({t: c for t, c in _PAQUETES_UNA_HOJA.items() if t != "masa-unitaria-b"})
 
 
+# ════════════════════════════════════════════════════════════════════
+# EXPANSIÓN LIBRE EN PROBETA (INV E-132), bitácora GDA-FL-015, informe GDA-FLC-012. IEL = (Vw − Vk) / Vk × 100, con los volúmenes finales
+# leídos en la probeta con agua destilada (Vw) y en la probeta con kerosene (Vk).
+# ════════════════════════════════════════════════════════════════════
+IEL_GRADOS = ((50, "Bajo"), (100, "Medio alto"), (200, "Alto"), (math.inf, "Muy alto"))   # la tabla impresa en el formato
+IEL_FILAS = [("iel_agua", "Volumen en agua (ml)"), ("iel_ker", "Volumen en kerosene (ml)")]
+EQUIPO_EXPANSION_LIBRE = _BALANZAS_LAB + _HORNOS_LAB + ["Tamiz No. 40 GDA-E-054", "Probeta de vidrio 100 ml GDA-E-088", "Probeta de vidrio 100 ml GDA-E-089"]
+
+
+def _iel_calculo(data):
+    vw, vk = to_float(data.get("iel_agua_fin")), to_float(data.get("iel_ker_fin"))
+    iel = (vw - vk) / vk * 100 if vw is not None and vk else None
+    grado = None if iel is None else next(texto for tope, texto in IEL_GRADOS if iel < tope)
+    return {"vw": vw, "vk": vk, "iel": iel, "grado": grado}
+
+
+def resultados_expansion_libre(data):
+    r = _iel_calculo(data)
+    if r["iel"] is None:
+        return []
+    return [("Vw, volumen final en agua (ml)", fmt_num(r["vw"], 2)), ("Vk, volumen final en kerosene (ml)", fmt_num(r["vk"], 2)),
+            ("Índice de expansión libre, IEL (%)", fmt_num(r["iel"], 1)), ("Grado de expansión", r["grado"])]
+
+
+def render_expansion_libre_form(data, assay_id):
+    render_norma_selector("expansion-libre", data, "iel")
+    render_equipo(data, "iel", EQUIPO_EXPANSION_LIBRE)
+    with st.container(border=True):
+        st.markdown(card_header_html("science", "Lecturas en Probeta"), unsafe_allow_html=True)
+        head = st.columns([2.2, 1, 1])
+        head[1].markdown('<div class="cell-muted" style="text-align:center;font-weight:700;">Inicial (ml)</div>', unsafe_allow_html=True)
+        head[2].markdown('<div class="cell-muted" style="text-align:center;font-weight:700;">Final (ml)</div>', unsafe_allow_html=True)
+        for clave, etiqueta in IEL_FILAS:
+            row = st.columns([2.2, 1, 1])
+            row[0].markdown(f'<div style="padding-top:8px;">{etiqueta}</div>', unsafe_allow_html=True)
+            for sufijo, col in (("ini", row[1]), ("fin", row[2])):
+                key = f"{clave}_{sufijo}"
+                data[key] = col.text_input(f"{etiqueta} {sufijo}", value=data.get(key, ""), key=f"{key}_{assay_id}",
+                                           label_visibility="collapsed", placeholder="0.00")
+    with resultados_desplegable():
+        filas = resultados_expansion_libre(data)
+        if filas:
+            st.markdown(param_table_html(filas, header_left="RESULTADO", header_right="VALOR"), unsafe_allow_html=True)
+        else:
+            st.caption("Digita los volúmenes finales para ver el resultado.")
+
+
+@_exportacion_controlada
+def generar_excel_expansion_libre(codigo, perf_codigo, muestra, project, data, observaciones_ensayo=""):
+    """Informe GDA-FLC-012: encabezado, Vw y Vk (volúmenes finales) y observaciones; el IEL lo calcula el Excel."""
+    wb = _cargar_plantilla_informe(TEMPLATE_EXPANSION_LIBRE, celdas_formula_editables={"FORMATO": ("F22", "M57")})
+    ws = wb["FORMATO"]
+    _llenar_encabezado_gravedad(ws, codigo, perf_codigo, muestra, project, data)
+    ws["B43"] = "012"   # código del formato en el Informe ID
+    r = _iel_calculo(data)
+    ws["D22"] = r["vw"]
+    ws["E22"] = r["vk"]
+    if r["iel"] is None:
+        ws["F22"] = None   # sin las dos lecturas no se deja un #DIV/0!
+    for celda in ("E57", "F57", "G57", "I57", "K57", "M57"):   # restos de otro ensayo que trae la plantilla
+        ws[celda] = None
+    if (observaciones_ensayo or "").strip():
+        ws["C26"] = observaciones_ensayo.strip()
+    bio = BytesIO()
+    wb.save(bio)
+    salida = bio.getvalue()
+    if not (observaciones_ensayo or "").strip():
+        return salida
+    return alinear_a_la_izquierda(salida, _parte_hoja_informe(salida, "FORMATO"), ["C26"])
+
+
+_PAQUETES_UNA_HOJA["expansion-libre"] = EXCEL_LOTE_CONFIG["expansion-libre"] = EXCEL_INDIVIDUAL_CONFIG["expansion-libre"] = {
+    "hoja": "FORMATO", "generar": generar_excel_expansion_libre, "ext": "xlsx", "mime": _XLSX,
+    "prefijo": "Expansion_libre", "etiqueta": "Expansión libre", "bitacora": "Expansión libre"}
+
+
 def render_limite_contraccion_form(data, assay_id):
 
     def _campo(key, label, placeholder="0.00"):
@@ -15950,6 +16035,18 @@ def render_read_only_summary(tipo, data, laboratorista="—", muestra_id=None):
                 grafica_expansion_lambe(data)
         equipos, norma = data.get("lam_equipos", []), data.get("lam_norma", "—")
 
+    elif tipo == "expansion-libre":
+        with st.container(border=True):
+            st.markdown(card_header_html("science", "Lecturas en Probeta"), unsafe_allow_html=True)
+            st.markdown(param_table_ncol_html(["", "INICIAL (ml)", "FINAL (ml)"],
+                                              [(etiqueta, data.get(f"{clave}_ini"), data.get(f"{clave}_fin")) for clave, etiqueta in IEL_FILAS]),
+                        unsafe_allow_html=True)
+        resultados = resultados_expansion_libre(data)
+        if resultados:
+            with resultados_desplegable():
+                st.markdown(param_table_html(resultados, header_left="RESULTADO", header_right="VALOR"), unsafe_allow_html=True)
+        equipos, norma = data.get("iel_equipos", []), data.get("iel_norma", "—")
+
     elif tipo == "desgaste-angeles":
         calculo = _dg_calculo(data)
         with st.container(border=True):
@@ -16228,7 +16325,7 @@ _RESULTADOS_SIMPLES = {
     "carga-puntual": "resultados_carga_puntual", "solidez-sulfatos": "resultados_solidez_sulfatos",
     "terrones-arcilla": "resultados_terrones_arcilla", "alargamiento-aplanamiento": "resultados_alargamiento_aplanamiento",
     "caras-fracturadas": "resultados_caras_fracturadas",
-    "desgaste-angeles": "resultados_desgaste_angeles", "colapso": "resultados_colapso",
+    "desgaste-angeles": "resultados_desgaste_angeles", "expansion-libre": "resultados_expansion_libre", "colapso": "resultados_colapso",
     "consolidacion": "resultados_consolidacion", "limite-contraccion": "resultados_limite_contraccion",
 }
 
@@ -17047,6 +17144,8 @@ def render_assay_form(prueba=False):
             render_caras_fracturadas_form(data, assay_id)
         elif assay["tipo"] == "expansion-lambe":
             render_expansion_lambe_form(data, assay_id)
+        elif assay["tipo"] == "expansion-libre":
+            render_expansion_libre_form(data, assay_id)
         elif assay["tipo"] == "desgaste-angeles":
             render_desgaste_angeles_form(data, assay_id)
         elif assay["tipo"] == "colapso":
@@ -17496,6 +17595,17 @@ def render_assay_form(prueba=False):
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True,
             key="dl_expansion_lambe")
 
+    if not motivo_no_realizado and not exportacion_en_revision and assay["tipo"] == "expansion-libre" and muestra:
+        st.markdown("---")
+        st.markdown('<div class="section-title">Exportar</div>', unsafe_allow_html=True)
+        st.download_button(
+            "Descargar Excel (informe GDA-FLC-012 de Expansión libre)", icon=":material/download:",
+            on_click=_marcar_emision, args=(codigo, perf_codigo),
+            data=lambda: generar_excel_expansion_libre(codigo, perf_codigo, muestra, project, data, assay.get("observations", "")),
+            file_name=f"Expansion_libre_{muestra['id_unico']}.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True,
+            key="dl_expansion_libre")
+
     if not motivo_no_realizado and not exportacion_en_revision and assay["tipo"] == "desgaste-angeles" and muestra:
         st.markdown("---")
         st.markdown('<div class="section-title">Exportar</div>', unsafe_allow_html=True)
@@ -17674,6 +17784,7 @@ def _equipos_ejemplo(tipo, data):
         "alargamiento-aplanamiento": {"aa_equipos": EQUIPO_ALARGAMIENTO_APLANAMIENTO},
         "caras-fracturadas": {"cf_equipos": EQUIPO_CARAS_FRACTURADAS},
         "expansion-lambe": {"lam_equipos": EQUIPO_EXPANSION_LAMBE},
+        "expansion-libre": {"iel_equipos": EQUIPO_EXPANSION_LIBRE},
         "desgaste-angeles": {"dg_equipos": EQUIPO_DESGASTE_ANGELES},
         "colapso": {"col_equipos": EQUIPO_COLAPSO},
     }

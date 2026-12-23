@@ -299,6 +299,10 @@ def _expansion_lambe():
     return d
 
 
+def _expansion_libre():
+    return {"iel_agua_ini": "10.00", "iel_agua_fin": "14.50", "iel_ker_ini": "10.00", "iel_ker_fin": "10.50"}
+
+
 def _colapso():
     """Arcilla de ~51 g secos con colapso ~3 %: lecturas acumuladas de la etapa seca y tres escalones inundados de la máquina."""
     d = {"col_metodo": "A", "col_condicion": "HUMEDAD NATURAL", "col_equipo": "EQUIPO 1", "col_diametro": "6.35", "col_altura": "2.00",
@@ -333,6 +337,7 @@ _GENERADORES = {
     "carga-puntual": _carga_puntual, "solidez-sulfatos": _solidez_sulfatos, "terrones-arcilla": _terrones_arcilla,
     "alargamiento-aplanamiento": _alargamiento_aplanamiento, "caras-fracturadas": _caras_fracturadas,
     "expansion-lambe": _expansion_lambe,
+    "expansion-libre": _expansion_libre,
     "colapso": _colapso,
     "desgaste-angeles": _desgaste_angeles,
 }

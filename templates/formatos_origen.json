@@ -48,6 +48,12 @@
     "sha256": "416467cec5e8c27d52ffe01360135ae2e648ccd14edf1ab27c7b7ccad90b2649"
   },
   {
+    "codigo": "GDA-FLC-012",
+    "origen": "GDA-FLC-012  INDICE DE EXPANSIÓN LIBRE .xlsx",
+    "destino": "GDA-FLC-012_expansion_libre.xlsx",
+    "sha256": "08405ea1c9ab5519cda6fb8065a1c2acd90c4b942afb918c07bbf61129e3e4c7"
+  },
+  {
     "codigo": "GDA-FLC-013",
     "origen": "GDA-FLC-013 CBR INALTERADO.xlsx",
     "destino": "GDA-FLC-013_cbr.xlsx",

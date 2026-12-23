@@ -106,6 +106,7 @@ ENSAYOS = [
     ("caras-fracturadas", "Caras fracturadas", [{}]),
     ("expansion-lambe", "Expansión Lambe", [{}]),
     ("desgaste-angeles", "Desgaste", [{}]),
+    ("expansion-libre", "Expansión libre", [{}]),
     ("colapso", "Potencial de colapso", [{}]),
 ]
 TIPOS_CASILLA = {"TextInput", "NumberInput", "Radio", "Selectbox", "Multiselect", "Checkbox", "Toggle", "TextArea", "DateInput", "ButtonGroup",
