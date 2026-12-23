@@ -10809,8 +10809,12 @@ def render_pasa200_section(data, assay_id, requerido=True):
         head = st.columns([2.2, 1, 1])
         head[1].markdown('<div class="cell-muted" style="text-align:center;font-weight:700;">Antes del lavado (g)</div>', unsafe_allow_html=True)
         head[2].markdown('<div class="cell-muted" style="text-align:center;font-weight:700;">Después del lavado (g)</div>', unsafe_allow_html=True)
+        horas = None   # las masas constantes (14, 15 y 16 h) van en un desplegable para que la tarjeta no se vea tan cargada
         for key, label in PASA_200_FILAS:
-            row = st.columns([2.2, 1, 1])
+            es_hora = key in ("p200_seco_14h", "p200_seco_15h", "p200_seco_16h")
+            if es_hora and horas is None:
+                horas = st.expander("Masas constantes (14, 15 y 16 horas)", icon=":material/schedule:")
+            row = (horas if es_hora else st).columns([2.2, 1, 1])
             row[0].markdown(f'<div style="padding-top:8px;">{label}</div>', unsafe_allow_html=True)
             for suffix, col in (("antes", row[1]), ("despues", row[2])):
                 field_key = f"{key}_{suffix}"
@@ -10857,6 +10861,15 @@ def render_pasa200_section(data, assay_id, requerido=True):
                             st.session_state[f"{hkey}_{suffix}_{assay_id}"] = current_val
                             data[f"{hkey}_{suffix}"] = current_val
                         data[lastsync_key] = current_val
+
+        # Fila calculada (no se digita): la masa del suelo seco sin el recipiente, antes y después del lavado.
+        row = st.columns([2.2, 1, 1])
+        row[0].markdown('<div style="padding-top:2px;font-weight:700;">Masa del suelo seco, sin recipiente</div>', unsafe_allow_html=True)
+        for suffix, col in (("antes", row[1]), ("despues", row[2])):
+            sr, rc = to_float(data.get(f"p200_seco_mas_recipiente_{suffix}")), to_float(data.get(f"p200_masa_recipiente_{suffix}"))
+            neta = sr - rc if sr is not None and rc is not None else (suma_tamices if suffix == "despues" else None)
+            col.markdown(f'<div style="text-align:center;padding-top:2px;font-weight:700;">{fmt_num(neta, 2) if neta is not None else "—"}</div>',
+                         unsafe_allow_html=True)
 
         # La plantilla de Excel necesita la masa inicial seca (neta, sin el recipiente) para calcular
         # el % que pasa cada tamiz. Se deriva de las lecturas "antes del lavado" ya digitadas arriba
