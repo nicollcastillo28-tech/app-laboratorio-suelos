@@ -834,6 +834,11 @@ st.markdown(f"""
     }}
     [class*="st-key-chipens-"] button p {{ font-size: 11.5px !important; font-weight: 700 !important; line-height: 1.2 !important; white-space: nowrap; }}
     [class*="st-key-chipens-"] button:hover {{ filter: brightness(0.95); box-shadow: 0 1px 4px rgba(0,0,0,0.18) !important; }}
+    [class*="-puntoalto-"] button, [class*="-puntorevisar-"] button {{ position: relative; overflow: visible; }}
+    [class*="-puntoalto-"] button::after, [class*="-puntorevisar-"] button::after {{
+        content: ""; position: absolute; left: calc(100% + 6px); top: 50%; transform: translateY(-50%); width: 9px; height: 9px; border-radius: 50%; }}
+    [class*="-puntoalto-"] button::after {{ background: {DANGER}; }}
+    [class*="-puntorevisar-"] button::after {{ background: #F08C00; }}
     [class*="st-key-chipens-success"] button {{ background: {SUCCESS_LIGHT} !important; border-color: {SUCCESS} !important; color: {SUCCESS} !important; }}
     [class*="st-key-chipens-warning"] button {{ background: {WARNING_LIGHT} !important; border-color: {WARNING} !important; color: {WARNING} !important; }}
     [class*="st-key-chipens-danger"] button {{ background: {DANGER_LIGHT} !important; border-color: {DANGER} !important; color: {DANGER} !important; }}
@@ -6692,10 +6697,15 @@ def _render_tabla_muestras_con_semaforo(muestras, codigo, perf_codigo):
                     envoltura = (st.container(horizontal=True, vertical_alignment="center", key=f"chiprow-{m['id_unico']}-{slug}")
                                  if nota_rec else contextlib.nullcontext())
                     with envoltura:
-                        with st.container(key=f"chipens-{clase}-{m['id_unico']}-{slug}"):
+                        # Punto al lado del chip cuando el resultado hay que consultarlo (ver alertas_de_ensayo): rojo = improbable, naranja = fuera de
+                        # lo habitual. Va como clase de la clave y lo dibuja el CSS por fuera del chip, sin correr nada de su sitio.
+                        alertas = alertas_de_ensayo(tipo_interno, existing.get("data") or {}, m)[0] if existing else []
+                        punto = ("" if not alertas else "puntoalto-" if any(a["nivel"] == "alto" for a in alertas) else "puntorevisar-")
+                        aviso = f" · Consultar resultados ({len(alertas)} alerta{'s' if len(alertas) != 1 else ''})" if alertas else ""
+                        with st.container(key=f"chipens-{clase}-{punto}{m['id_unico']}-{slug}"):
                             if st.button(e, key=f"chip_abrir_{m['id_unico']}_{slug}", disabled=bloqueada,
                                          help=("Primero digita la descripción visual de la muestra (botón Iniciar)" if bloqueada
-                                               else f"Abrir {e} · {STATUS_LABELS[estado]}")):
+                                               else f"Abrir {e} · {STATUS_LABELS[estado]}{aviso}")):
                                 st.session_state.selected_codigo = codigo
                                 st.session_state.selected_perforacion = perf_codigo
                                 st.session_state.selected_muestra_id = m["id_unico"]
