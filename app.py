@@ -839,6 +839,7 @@ st.markdown(f"""
         content: ""; position: absolute; left: calc(100% + 6px); top: 50%; transform: translateY(-50%); width: 9px; height: 9px; border-radius: 50%; }}
     [class*="-puntoalto-"] button::after {{ background: {DANGER}; }}
     [class*="-puntorevisar-"] button::after {{ background: #F08C00; }}
+    [class*="st-key-p200_neta_"] input:disabled {{ color: #31333F !important; -webkit-text-fill-color: #31333F !important; opacity: 1; }}
     [class*="-puntoobs-"] button {{ position: relative; overflow: visible; }}
     [class*="-puntoobs-"] button::before {{
         content: ""; position: absolute; left: calc(100% + 6px); top: 50%; transform: translateY(-50%); width: 9px; height: 9px; border-radius: 50%;
@@ -10845,9 +10846,6 @@ def render_pasa200_section(data, assay_id, requerido=True):
                 if to_float(_valor_vivo(f"p200_masa_recipiente_despues_{assay_id}", "p200_masa_recipiente_despues")) is None:
                     st.warning(f"Ya hay {fmt_num(suma_tamices, 2)} g de suelo en los tamices. Para que la masa seco + recipiente de después del lavado "
                                "se complete sola, digita la «Masa del recipiente» (columna Después del lavado) al final de esta tarjeta.")
-                else:
-                    st.caption("La masa después del lavado se suma sola (tamices + recipiente) a partir de lo digitado en la tabla de "
-                               "Granulometría y se vuelve a sumar cada vez que cambias un tamiz o el recipiente.")
             if key == "p200_seco_mas_recipiente":
                 # Autocompleta las 3 lecturas de horas con esta masa apenas se digita, pero si el
                 # laboratorista ya las cambió a mano, no se vuelven a pisar en el siguiente rerun —
@@ -10864,12 +10862,14 @@ def render_pasa200_section(data, assay_id, requerido=True):
 
         # Fila calculada (no se digita): la masa del suelo seco sin el recipiente, antes y después del lavado.
         row = st.columns([2.2, 1, 1])
-        row[0].markdown('<div style="padding-top:2px;font-weight:700;">Masa del suelo seco, sin recipiente</div>', unsafe_allow_html=True)
+        row[0].markdown('<div style="padding-top:8px;">Masa del suelo seco, sin recipiente</div>', unsafe_allow_html=True)
         for suffix, col in (("antes", row[1]), ("despues", row[2])):
             sr, rc = to_float(data.get(f"p200_seco_mas_recipiente_{suffix}")), to_float(data.get(f"p200_masa_recipiente_{suffix}"))
             neta = sr - rc if sr is not None and rc is not None else (suma_tamices if suffix == "despues" else None)
-            col.markdown(f'<div style="text-align:center;padding-top:2px;font-weight:700;">{fmt_num(neta, 2) if neta is not None else "—"}</div>',
-                         unsafe_allow_html=True)
+            texto = fmt_num(neta, 2) if neta is not None else "—"
+            # Misma casilla que las demás filas, bloqueada. El valor va en el key para que se actualice al cambiar las masas.
+            col.text_input(f"Suelo seco sin recipiente {suffix}", value=texto, disabled=True, label_visibility="collapsed",
+                           key=f"p200_neta_{suffix}_{assay_id}_{texto}")
 
         # La plantilla de Excel necesita la masa inicial seca (neta, sin el recipiente) para calcular
         # el % que pasa cada tamiz. Se deriva de las lecturas "antes del lavado" ya digitadas arriba
