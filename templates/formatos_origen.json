@@ -3,37 +3,37 @@
     "codigo": "GDA-FLC-001",
     "origen": "GDA-FLC-001 DETERMINACION DE LOS TAMAÑOS DE LOS SUELOS.xlsm",
     "destino": "CLASIFICACION_DE_SUELOS.xlsm",
-    "sha256": "9ae7002256aff73347b3dfc5bd67f2322188e7cb71988cea1fc6e15ab4d0d357"
+    "sha256": "b6c37c32a58811631cda21319ef7d0b7b1fc009d1073eec46af941dae739e91e"
   },
   {
     "codigo": "GDA-FLC-002",
     "origen": "GDA-FLC-002 INFORME DE RESULTADOS PROCTOR Y CBR METODO 1.xlsm",
     "destino": "GDA-FLC-002_proctor_cbr.xlsm",
-    "sha256": "991a932cbe8302db50390439197635e633bc064d2ce5742be12500ce3babc146"
+    "sha256": "e941bdb69bf263c50935a4efd72f3cde0ac714c66d6f0fc3f785dd20d142d9fb"
   },
   {
     "codigo": "GDA-FLC-003",
     "origen": "GDA-FLC-003 CONTENIDO DE MATERIAL ORGANICO.xlsx",
     "destino": "GDA-FLC-003_materia_organica.xlsx",
-    "sha256": "d157f0b8115c71ea98ad78340e7b4aa0ec1241f2384880ccaa650192c7051ddf"
+    "sha256": "54d5e7b72d0fd22da27fffb45734a70c0cde74254f6731a82547636cec934fb2"
   },
   {
     "codigo": "GDA-FLC-004",
     "origen": "GDA-FLC-004 PESOS UNITARIO.xlsx",
     "destino": "GDA-FLC-004_masa_unitaria.xlsx",
-    "sha256": "6b4f34f418771870acf5c4316ae85678f3c4f6ddfb136b651632a527bd80342b"
+    "sha256": "a2144a2e61f4e507098851cc3beeb37e97e5d09fe3fb693ad89a61683b4201d1"
   },
   {
     "codigo": "GDA-FLC-006",
     "origen": "GDA-FLC-006 GRAVEDAD ESPECIFICA .xlsx",
     "destino": "GDA-FLC-006_gravedad_arcilla.xlsx",
-    "sha256": "603058d3188556f18fb5eb989e2cfb4dd937f500c6efab410f9ef356c20043d0"
+    "sha256": "d441203ce43ec5eae255533190d73cabbb4d69daabbdea4d56d7f8b1c0a3accb"
   },
   {
     "codigo": "GDA-FLC-007",
     "origen": "GDA-FLC-007 CORTE DIRECTO.xlsx",
     "destino": "GDA-FLC-007_corte_directo.xlsx",
-    "sha256": "d793a323b7cca4da995157df56da0d9a74711ff388a68ba3ac3b8ddb2520b066"
+    "sha256": "8663a538e0050195754d2abf55a98dbba04b0376f3058413527c777eb0ba9da0"
   },
   {
     "codigo": "GDA-FLC-008",
@@ -45,102 +45,102 @@
     "codigo": "GDA-FLC-009",
     "origen": "GDA-FLC-009 CONSOLIDACIÓN UNIDIMENSIONAL.xlsx",
     "destino": "GDA-FLC-009_consolidacion.xlsx",
-    "sha256": "416467cec5e8c27d52ffe01360135ae2e648ccd14edf1ab27c7b7ccad90b2649"
+    "sha256": "01e2c603866bdda83ff16a337d45a0620af46eac37529ebffd81ec8f9509783f"
   },
   {
     "codigo": "GDA-FLC-012",
     "origen": "GDA-FLC-012  INDICE DE EXPANSIÓN LIBRE .xlsx",
     "destino": "GDA-FLC-012_expansion_libre.xlsx",
-    "sha256": "08405ea1c9ab5519cda6fb8065a1c2acd90c4b942afb918c07bbf61129e3e4c7"
+    "sha256": "b56ffd80b06630391b2fa79ba76cc1ce59ae049221b4a4cd8f8ba480a0404360"
   },
   {
     "codigo": "GDA-FLC-013",
     "origen": "GDA-FLC-013 CBR INALTERADO.xlsx",
     "destino": "GDA-FLC-013_cbr.xlsx",
-    "sha256": "0e576f7720caeff6c167613ae27af32b07b2437b674eeb18972de95059732604"
+    "sha256": "298e86d7bdfb4f3d563786432a0d9b280f997b4565293c32a99d0b6060f8b2b0"
   },
   {
     "codigo": "GDA-FLC-014",
     "origen": "GDA-FLC-014 CONTENIDO DE HUMEDAD NATURAL.xlsx",
     "destino": "GDA-FLC-014_humedad_natural.xlsx",
-    "sha256": "230d1b72cdad4bed08c6b7d41115f78342bb1abe58cb74fcffe4904346dbbf7c"
+    "sha256": "a40c07b189a32c3889c240633c2e41f6f63467addd8d04384aa2c95a88b96663"
   },
   {
     "codigo": "GDA-FLC-018",
     "origen": "GDA-FLC-018 INFORME DE RESULTADOS PRUEBA ESTÁNDAR PARA LA DETERMINACIÓN DEL ÍNDICE DE FUERZA DE CARGA PUNTUAL DE LA ROCA.xlsx",
     "destino": "GDA-FLC-018_carga_puntual.xlsx",
-    "sha256": "8985c321caafad7f29c95ea9321850862c42f55d0554bfcf8be7e070ed8255c0"
+    "sha256": "973d332a5ad534dd3b81bf4e63d7f0cd2f5af683924a418aa20695d2d56a7fb6"
   },
   {
     "codigo": "GDA-FLC-022",
     "origen": "GDA-FLC-022 LIMITE DE CONTRACCIÓN.xlsx",
     "destino": "GDA-FLC-022_limite_contraccion.xlsx",
-    "sha256": "0fe35200b20bcaff709f4e5cdcbaad7f85c5f99574e4f99177f71bcf8518f8c5"
+    "sha256": "011d2445246a953dfdc35642e7e8ed1db55432bebfb657e8dc91d6cf60c83468"
   },
   {
     "codigo": "GDA-FLC-024",
     "origen": "GDA-FLC-024 EXPANSIÓN LAMBE .xlsx",
     "destino": "GDA-FLC-024_expansion_lambe.xlsx",
-    "sha256": "2bf27006522de0dd59879c543a5b4c305829383e51d06f44198127bc940331c1"
+    "sha256": "59c9628900e925ee02df4dc9099893c366062d108dce127ab15d03bcf249abc8"
   },
   {
     "codigo": "GDA-FLC-026",
     "origen": "GDA-FLC-026 ALARGAMIENTO Y APLANAMIENTO.xlsx",
     "destino": "GDA-FLC-026_alargamiento_aplanamiento.xlsx",
-    "sha256": "2f3b75a17f389994b933cd279a0e714c5c9f275de7273999ecbb6e6aca499f7b"
+    "sha256": "e5c79274629e64fb159a093d49bfeafdbbe9d4ab7cc63ecafd206f350df79d06"
   },
   {
     "codigo": "GDA-FLC-027",
     "origen": "GDA-FLC-027 DENSIDAD RELATIVA (GRAVEDAD ESPECÍFICA) Y ABSORCIÓN DEL AGREGADO FINO INV E - 222-13 .xlsx",
     "destino": "GDA-FLC-027_gravedad_fino.xlsx",
-    "sha256": "2d7c1f57e266b297d64e95e4f500103dc48ae9226d1ab7c057f1432621c50748"
+    "sha256": "ac284818d3ea7b9d6801d0c69c8123337994cb6e9a0a13b77b62e5a748d1bfa5"
   },
   {
     "codigo": "GDA-FLC-028",
     "origen": "GDA-FLC-028 DENSIDAD RELATIVA (GRAVEDAD ESPECÍFICA) Y ABSORCIÓN DEL AGREGADO GRUESO INV E – 223 – 13 .xlsx",
     "destino": "GDA-FLC-028_gravedad_grueso.xlsx",
-    "sha256": "18c265ad3d97faa5dab15bd3082ae3014d4419696fc09832fa35e5eeac1fc1a4"
+    "sha256": "496b5f00e6c6b9df684548030d54f83578468bea656cc5e9e6e75deac3458d53"
   },
   {
     "codigo": "GDA-FLC-030",
     "origen": "GDA-FLC-030 INFORME DE RESULTADOS PESOS UNITARIO POR VOLUMEN METODO B.xlsx",
     "destino": "GDA-FLC-030_peso_unitario_b.xlsx",
-    "sha256": "1e8d3efe40e694b7c52ef664101acb6a8bdfb30fd2f757e8d35be5548e360485"
+    "sha256": "4de593c97c0833cd76e0876a1803d8e56906ff445e3164e696ee6b4bb34152ca"
   },
   {
     "codigo": "GDA-FLC-032",
     "origen": "GDA-FLC-032 PORCENTAJE DE PARTÍCULAS FRACTURADAS EN UN AGREGADO GRUESOGDA-CARAS FRACTURADAS.xlsx",
     "destino": "GDA-FLC-032_caras_fracturadas.xlsx",
-    "sha256": "f55a8675102545d2feffffe1a7b16dbc2f819a8705c83e90598398499866f4bb"
+    "sha256": "b6870755e0bd25cfb743330c633d56e81cb8dd94d0dce8fea9a01775f2565aed"
   },
   {
     "codigo": "GDA-FLC-033",
     "origen": "GDA-FLC-033 SOLIDEZ DE LOS AGREGADOS FRENTE A LA ACCIÓN DE SOLUCIONES DE SULFATO DE SODIO O DE MAGNESIO.xlsx",
     "destino": "GDA-FLC-033_solidez_sulfatos.xlsx",
-    "sha256": "f9f3eefda948017c813cb00298aa7ae15887635afaaab3806173562b78368018"
+    "sha256": "f7db827c16af5ed0e869036fb38650264336205f570ad81ea3e93c59c47e14f5"
   },
   {
     "codigo": "GDA-FLC-034",
     "origen": "GDA-FLC-034 DETERMINACIÓN DE TERRONES DE ARCILLA Y PARTÍCULAS DELEZNABLES EN LOS AGREGADOS.xlsx",
     "destino": "GDA-FLC-034_terrones_arcilla.xlsx",
-    "sha256": "69a755556b8f17c3cd5d9b26c9f4f03994f275b1c390b28c62b7c38e4c6be515"
+    "sha256": "ab1127c876ede73fb5e34bf3443c859fd1aeb5f8fb6a8c52bc253c89d3b1c2a7"
   },
   {
     "codigo": "GDA-FLC-043",
     "origen": "GDA-FLC-043 INFORME DE RESULTADOS COMPRESION EN ROCA METODO B.xlsx",
     "destino": "GDA-FLC-043_compresion_roca.xlsx",
-    "sha256": "7d968a3c7004e3ed73aabb0fdae59344e64e03e04f63e361a3a512e827ec0b38"
+    "sha256": "e537d41c987b755f7a4c3396b63cce77b9c757899ab90bcf380b33678c6ca765"
   },
   {
     "codigo": "GDA-FLC-044",
     "origen": "GDA-FLC-044 INFORME DE RESULTADOS DESGASTE EN LA MAQUINA DE LOS ANGELES.xlsx",
     "destino": "GDA-FLC-044_desgaste_los_angeles.xlsx",
-    "sha256": "e18fafced35ab8fa6e3425bddcf3aa40c8ba64385efcdecb0318dcdd9526830b"
+    "sha256": "b9ca348df7fb73c6cc66f385440085832a304c6238d431b6871cee15cea3fcfd"
   },
   {
     "codigo": "GDA-FLC-040",
     "origen": "GDA-FLC-040 INFORME DE RESULTADOS MEDIDA DEL POTENCIAL DE COLAPSO.xlsx",
     "destino": "GDA-FLC-040_potencial_colapso.xlsx",
-    "sha256": "b98e7f36ded8a5df0d1583ce0189f5b4e84b85f931e616ec274407fab08bae4e"
+    "sha256": "b4a4b61278a6e0e476a5e009547b9ad4d76dd7a8a906a5226381878b9d502865"
   }
 ]

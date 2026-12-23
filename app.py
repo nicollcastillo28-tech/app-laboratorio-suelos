@@ -9688,7 +9688,7 @@ def generar_excel_limite_contraccion(codigo, perf_codigo, muestra, project, data
     ws["N9"] = project.get("anio", "") if project else ""
     perf = get_perforacion(codigo, perf_codigo)
     ws["D12"] = TIPO_PERFORACION_EXCEL.get(perf["tipo"], "") if perf else ""
-    ws["F12"] = perf_para_encabezado(perf_codigo, muestra, perf_codigo)
+    ws["E12"] = perf_para_encabezado(perf_codigo, muestra, perf_codigo)
     ws["I12"] = muestra["numero"]
     ws["L12"] = to_float(muestra.get("profundidad_de"))
     ws["N12"] = to_float(muestra.get("profundidad_hasta"))
@@ -9728,7 +9728,7 @@ def generar_excel_materia_organica(codigo, perf_codigo, muestra, project, data, 
     ws["M9"] = project.get("anio", "") if project else ""
     perf = get_perforacion(codigo, perf_codigo)
     ws["D12"] = TIPO_PERFORACION_EXCEL.get(perf["tipo"], "") if perf else ""
-    ws["F12"] = perf_para_encabezado(perf_codigo, muestra, perf_codigo)
+    ws["E12"] = perf_para_encabezado(perf_codigo, muestra, perf_codigo)
     ws["H12"] = muestra_para_encabezado(perf_codigo, muestra)
     ws["K12"] = to_float(muestra.get("profundidad_de"))
     ws["M12"] = to_float(muestra.get("profundidad_hasta"))
@@ -9762,7 +9762,7 @@ def generar_excel_proctor(codigo, perf_codigo, muestra, project, data, observaci
     ws["M9"] = project.get("anio", "") if project else ""
     perf = get_perforacion(codigo, perf_codigo)
     ws["D12"] = TIPO_PERFORACION_EXCEL.get(perf["tipo"], "") if perf else ""
-    ws["F12"] = perf_para_encabezado(perf_codigo, muestra, perf_codigo)
+    ws["E12"] = perf_para_encabezado(perf_codigo, muestra, perf_codigo)
     ws["H12"] = muestra_para_encabezado(perf_codigo, muestra)
     ws["K12"] = to_float(muestra.get("profundidad_de"))
     ws["M12"] = to_float(muestra.get("profundidad_hasta"))
@@ -12443,19 +12443,9 @@ def generar_excel_consolidacion(codigo, perf_codigo, muestra, project, data, obs
     final = cons_lectura_final(data)
     ws["D49"] = final if final is not None else 0
 
-    # Hoja GS: el informe de gravedad específica con los mismos datos. La hoja nueva no trae el encabezado enlazado con «Resultados»: se copia aquí.
+    # Hoja GS: el informe de gravedad específica con los mismos datos. El encabezado lo trae por fórmula desde «Resultados».
     if "GS" in wb.sheetnames:
         gs = wb["GS"]
-        p = project or {}
-        gs["C6"], gs["C8"], gs["C9"] = p.get("cliente", ""), p.get("correo_cliente", ""), p.get("localizacion", "")
-        gs["C7"] = p.get("nombre") or codigo
-        if p.get("muestra_tomada_por"):
-            gs["C10"] = p["muestra_tomada_por"]
-        gs["C12"] = TIPO_PERFORACION_EXCEL.get(perf["tipo"], "") if perf else ""
-        gs["I6"] = _fecha_ddmmaaaa(_fecha_recepcion_perf(codigo, perf_codigo, project)) if project else ""
-        gs["I7"] = _fecha_ddmmaaaa(fecha_ejecucion_informe(muestra, [data])) if project else ""
-        gs["I8"] = _fecha_ddmmaaaa(fecha_emision_hoy()) if project else ""
-        gs["J9"], gs["K9"] = p.get("numero", ""), p.get("anio", "")
         gs["C32"] = "MÉTODO B"
         gs["E33"] = "N/A"
         gs["D12"] = perf_para_encabezado(perf_codigo, muestra, perf_codigo)
@@ -12500,7 +12490,6 @@ def generar_excel_consolidacion(codigo, perf_codigo, muestra, project, data, obs
     filas_carga = sorted(fila_de[i] for i in hechas)
     filas_descarga = [46 + k for k in range(len(lecturas))]
     resultados = {c: ("$G$23", "$AB$22") for c in ("B109", "G109")}   # la calibración del picnómetro tomaba una celda vacía
-    resultados["K30"] = ("#REF!", "GS!G26")                             # la Gs quedó sin enlace al cambiar la hoja GS
     resultados["Z30"] = ("100-X30", "100-Z28")                        # «% que pasa» = 100 − % retenido
     cc, cr, av = "ABS(H45-H44)/(LOG(C45)-LOG(C44))", "ABS(H45-H48)/(LOG(C45)-LOG(C48))", "ABS((H41-H40)/(C41-C40))"
     if len(filas_carga) >= 2:
@@ -12512,9 +12501,7 @@ def generar_excel_consolidacion(codigo, perf_codigo, muestra, project, data, obs
         resultados["F52"] = (cr, f"ABS(H{alto}-H{bajo})/(LOG(C{alto})-LOG(C{bajo}))")
     sin_av = not {40, 41} <= set(filas_carga)
     resultados = {c: v for c, v in resultados.items() if v[0] != v[1]}
-    hoja_gs = {"I10": ('CONCATENATE(J9,," ",K9,"-",A46,D12,"-",B47,"-",F12)', 'CONCATENATE(J9,," ",K9,"-",D12,"-",F12)'),
-               "G26": ("IF(D32>0.1,N39,IF(D32=0,N40))", "IF(D32>0.1,N39,N40)")}   # con 0 < retenido ≤ 0,1 % salía FALSO
-    salida = cambiar_formulas_varias(salida, {partes["Resultados"]: resultados, partes["GS"]: hoja_gs})
+    salida = cambiar_formulas_varias(salida, {partes["Resultados"]: resultados})
 
     vaciar = [f"{c}{fila_de[i]}" for i in CONS_CARGAS if i not in hechas for c in "BCDI"]
     vaciar += [f"{c}{46 + k}" for k in range(len(lecturas), CONS_MAX_DESCARGAS) for c in "BCD"]

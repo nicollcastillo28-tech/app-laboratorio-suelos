@@ -33,10 +33,11 @@ class PrepararDescargaTest(unittest.TestCase):
         self.assertIn("034", _celda(xml, "K10"))
         self.assertIn('CONCATENATE(I9," ",J9,"-",K10,"-",D12,"-",F12)', _celda(xml, "H10"))
 
-    def test_formato_sin_lugar_para_el_codigo_lo_lleva_en_la_formula(self):
+    def test_carga_puntual_codigo_018_en_q10_e_informe_id(self):
         original = (ROOT / "templates" / "GDA-FLC-018_carga_puntual.xlsx").read_bytes()
         xml, _ = _hoja(preparar_descarga(original), "FORMATO")
-        self.assertIn('&quot;018&quot;', _celda(xml, "L10").replace('"018"', '&quot;018&quot;'))
+        self.assertIn("018", _celda(xml, "Q10"))
+        self.assertIn('CONCATENATE(M9," ",N9,"-",Q10,"-",F12,"-",I12)', _celda(xml, "L10"))
 
     def test_clasificacion_cada_informe_con_su_codigo(self):
         original = (ROOT / "templates" / "CLASIFICACION_DE_SUELOS.xlsm").read_bytes()
