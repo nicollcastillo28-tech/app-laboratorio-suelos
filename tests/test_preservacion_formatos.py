@@ -77,7 +77,7 @@ class FormatosOficialesTest(unittest.TestCase):
         original = ruta.read_bytes()
         arbol = ast.parse((ROOT / 'app.py').read_text(encoding='utf-8'))
         nombres = {'_generar_excel_gravedad', '_llenar_encabezado_gravedad', 'generar_excel_gravedad_arcilla', 'gesp_condiciones_e128',
-                   'gesp_pct_retenido_no4', 'gesp_observacion_automatica', 'fmt_num'}
+                   'gesp_pct_retenido_no4', 'fmt_num'}
         constantes = {'GESP_OPCIONES', 'GESP_METODOS_E128', 'GESP_METODOS_E128_EXCEL', 'GESP_RETENIDO_REPRESENTATIVO'}
         funciones = [n for n in arbol.body if isinstance(n, ast.FunctionDef) and n.name in nombres]
         funciones += [n for n in arbol.body if isinstance(n, ast.Assign) and any(getattr(t, 'id', None) in constantes for t in n.targets)]
@@ -110,7 +110,7 @@ class FormatosOficialesTest(unittest.TestCase):
                 self.assertNotEqual(ws['G21'].data_type, 'f')
                 for celda, valor in {'G19': 2, 'G20': 92.34, 'G22': 747.81, 'G23': 22.5, 'D32': 0, 'C32': 'MÉTODO A ', 'E33': 'N/A'}.items():
                     self.assertEqual(ws[celda].value, valor)
-                self.assertIn('se ensayó completa', ws['C36'].value)   # observación preparada según la muestra (sin grava)
+                self.assertIsNone(ws['C36'].value)   # sin observación escrita, el informe no pone ninguna
                 self.assertEqual(ws['C36'].alignment.horizontal, 'left')
                 self.assertEqual(ws['G26'].value, '=IF(N38="","",N40)')   # gravedad de la fracción que pasa el No. 4, sin la «combinada» de relleno
                 with zipfile.ZipFile(BytesIO(original)) as a, zipfile.ZipFile(BytesIO(resultado)) as b:

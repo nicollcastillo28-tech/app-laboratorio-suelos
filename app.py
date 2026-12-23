@@ -839,6 +839,11 @@ st.markdown(f"""
         content: ""; position: absolute; left: calc(100% + 6px); top: 50%; transform: translateY(-50%); width: 9px; height: 9px; border-radius: 50%; }}
     [class*="-puntoalto-"] button::after {{ background: {DANGER}; }}
     [class*="-puntorevisar-"] button::after {{ background: #F08C00; }}
+    [class*="-puntoobs-"] button {{ position: relative; overflow: visible; }}
+    [class*="-puntoobs-"] button::before {{
+        content: ""; position: absolute; left: calc(100% + 6px); top: 50%; transform: translateY(-50%); width: 9px; height: 9px; border-radius: 50%;
+        background: #8B9099; }}
+    [class*="-puntoalto-puntoobs-"] button::before, [class*="-puntorevisar-puntoobs-"] button::before {{ left: calc(100% + 19px); }}
     [class*="st-key-chipens-success"] button {{ background: {SUCCESS_LIGHT} !important; border-color: {SUCCESS} !important; color: {SUCCESS} !important; }}
     [class*="st-key-chipens-warning"] button {{ background: {WARNING_LIGHT} !important; border-color: {WARNING} !important; color: {WARNING} !important; }}
     [class*="st-key-chipens-danger"] button {{ background: {DANGER_LIGHT} !important; border-color: {DANGER} !important; color: {DANGER} !important; }}
@@ -2435,6 +2440,7 @@ def _load_data(solo_balanzas=False):
         a["muestra_numero"] = muestra["numero"]
         a["lastModified"] = a["updated_at"]
         a["createdAt"] = a["created_at"]
+        a["observations"] = observacion_manual(a.get("observations"))
         if a.get("status") == "en-proceso" and not tiene_valores_digitados(a.get("data")):
             a["status"] = "sin-iniciar"   # abierto pero sin ningún valor digitado (o borrado): sigue en rojo
         assays.append(a)
@@ -6702,6 +6708,9 @@ def _render_tabla_muestras_con_semaforo(muestras, codigo, perf_codigo):
                         alertas = alertas_de_ensayo(tipo_interno, existing.get("data") or {}, m)[0] if existing else []
                         punto = ("" if not alertas else "puntoalto-" if any(a["nivel"] == "alto" for a in alertas) else "puntorevisar-")
                         aviso = f" · Consultar resultados ({len(alertas)} alerta{'s' if len(alertas) != 1 else ''})" if alertas else ""
+                        if existing and observacion_manual(existing.get("observations")):   # punto gris: hay una observación escrita
+                            punto += "puntoobs-"
+                            aviso += " · Tiene observación"
                         with st.container(key=f"chipens-{clase}-{punto}{m['id_unico']}-{slug}"):
                             if st.button(e, key=f"chip_abrir_{m['id_unico']}_{slug}", disabled=bloqueada,
                                          help=("Primero digita la descripción visual de la muestra (botón Iniciar)" if bloqueada
@@ -10161,8 +10170,6 @@ def generar_excel_gravedad_arcilla(codigo, perf_codigo, muestra, project, data, 
               "D32": cond["pct"]}
     # Condiciones del ensayo: método (C32, con el texto exacto de la lista de la plantilla) y material excluido (E33).
     textos = {"C32": GESP_METODOS_E128_EXCEL[cond["metodo"]], "E33": cond["excluido"] or None}
-    if not (observaciones_ensayo or "").strip():
-        observaciones_ensayo = gesp_observacion_automatica(data, muestra.get("id_unico"))
     excel = _generar_excel_gravedad(TEMPLATE_GESP_ARCILLA, "FORMATO", celdas, codigo, perf_codigo, muestra, project,
                                      data, observaciones_ensayo, celda_observaciones="C36", celdas_formula_editables=("G21",), textos=textos)
     parte = _parte_hoja_informe(excel, "FORMATO")
@@ -11718,27 +11725,21 @@ def gesp_condiciones_e128(data, muestra_id=None):
             "insuficiente_e223": representativo and (masa is None or masa < GESP_MASA_MINIMA_E223_G)}
 
 
-def gesp_observacion_automatica(data, muestra_id=None):
-    """Observación del informe de gravedad específica en arcillas y limos según la muestra: si se excluyó la grava (cuánta), si la que tiene
-    no es representativa o si toda la muestra pasa el tamiz No. 4. Corta, porque en la plantilla es una sola línea (C36). Va al informe
-    cuando no se escribió otra observación; el método ya va en su casilla (C32)."""
-    if data.get("gesp_sel") != GESP_OPCIONES[3]:
-        return ""
-    cond = gesp_condiciones_e128(data, muestra_id)
-    pct = cond["pct_real"]
-    if pct is None:
-        return ""
-    if cond["insuficiente_e223"]:
-        # Hay grava, pero no la suficiente para ensayarla por la norma de gruesos (INV E-223): se hizo la E-128 con lo que pasa el No. 4.
-        cuanto = f"{fmt_num(pct, 1)} %" + (f", {fmt_num(cond['masa_retenida'], 0)} g" if cond["masa_retenida"] is not None else "")
-        return (f"La grava retenida en el tamiz No. 4 ({cuanto}) no alcanza para la INV E-223: se ensayó por la INV E-128 la fracción "
-                "que pasa el No. 4.")
-    if cond["representativo"]:
-        return (f"Se excluyó el {fmt_num(pct, 1)} % retenido en el tamiz No. 4 (grava): la gravedad específica es la de la fracción "
-                "que pasa el No. 4.")
-    if pct > 0:
-        return f"El material retenido en el tamiz No. 4 no es representativo ({fmt_num(pct, 2)} %): se ensayó la muestra completa."
-    return "La muestra pasa en su totalidad el tamiz No. 4: se ensayó completa, sin excluir material."
+# Textos que la app ponía sola en las observaciones (gravedad específica y suelos sin límites). Ya no se ponen; los que quedaron guardados no cuentan
+# como observación: no se muestran, no salen en el Excel ni marcan el punto gris. Si la persona les cambió o agregó algo, es una observación suya.
+_OBSERVACIONES_AUTOMATICAS = re.compile(
+    r"La grava retenida en el tamiz No\. 4 \([^)]*\) no alcanza para la INV E-223: se ensayó por la INV E-128 la fracción que pasa el No\. 4\."
+    r"|Se excluyó el [\d.,]+ % retenido en el tamiz No\. 4 \(grava\): la gravedad específica es la de la fracción que pasa el No\. 4\."
+    r"|El material retenido en el tamiz No\. 4 no es representativo \([\d.,]+ %\): se ensayó la muestra completa\."
+    r"|La muestra pasa en su totalidad el tamiz No\. 4: se ensayó completa, sin excluir material\."
+    r"|No se realizan los límites de Atterberg: el material es (?:grava|arena) \(suelo granular sin finos plásticos\), no líquido y no plástico\."
+    r"|No se realizan los límites de Atterberg: el suelo es no líquido y no plástico\.")
+
+
+def observacion_manual(texto):
+    """La observación escrita por una persona: "" si no hay o si es una de las que ponía la app."""
+    texto = (texto or "").strip()
+    return "" if _OBSERVACIONES_AUTOMATICAS.fullmatch(texto) else texto
 
 
 def resultados_materia_organica(data):
@@ -16639,6 +16640,7 @@ def render_assay_form(prueba=False):
                 if col_bd in fila_bd:
                     assay[col_bd] = fila_bd[col_bd]
             assay["lastModified"] = fila_bd["updated_at"]
+            assay["observations"] = observacion_manual(assay.get("observations"))
             if assay.get("status") == "en-proceso" and not tiene_valores_digitados(assay.get("data")):
                 assay["status"] = "sin-iniciar"
 
@@ -17020,13 +17022,7 @@ def render_assay_form(prueba=False):
         elif assay["tipo"] == "colapso":
             render_colapso_form(data, assay_id, muestra_id)
 
-        # Si el suelo no tiene límites, las observaciones traen por defecto la razón (se puede cambiar); no se pisa lo que ya esté escrito.
-        obs_inicial = assay.get("observations", "")
-        if assay["tipo"] == "limites" and limites_sin_limites(data) and not (obs_inicial or "").strip():
-            obs_inicial = _motivo_sin_limites(muestra)
-        # Gravedad específica en arcillas y limos: observación preparada según la muestra (método, grava excluida o no); se puede cambiar.
-        if assay["tipo"] == "gravedad-especifica" and not (obs_inicial or "").strip():
-            obs_inicial = gesp_observacion_automatica(data, muestra_id)
+        obs_inicial = observacion_manual(assay.get("observations", ""))
         with st.expander("Observaciones (opcional)", icon=":material/notes:", expanded=bool(obs_inicial)):
             observations = st.text_area("Observaciones", value=obs_inicial, label_visibility="collapsed",
                                          placeholder="Observaciones generales del ensayo, en caso de que se requiera…")
