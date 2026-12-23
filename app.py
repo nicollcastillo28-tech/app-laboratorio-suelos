@@ -12386,6 +12386,7 @@ def generar_excel_consolidacion(codigo, perf_codigo, muestra, project, data, obs
     ws["M8"] = _fecha_ddmmaaaa(fecha_emision_hoy()) if project else ""
     ws["N9"] = project.get("numero", "") if project else ""
     ws["P9"] = project.get("anio", "") if project else ""
+    ws["R9"] = "009"   # código del formato: va en el Informe ID (se escribe al descargar)
     perf = get_perforacion(codigo, perf_codigo)
     ws["D12"] = TIPO_PERFORACION_EXCEL.get(perf["tipo"], "") if perf else ""
     ws["F12"] = perf_para_encabezado(perf_codigo, muestra, perf_codigo)
@@ -12491,8 +12492,6 @@ def generar_excel_consolidacion(codigo, perf_codigo, muestra, project, data, obs
     filas_descarga = [46 + k for k in range(len(lecturas))]
     resultados = {c: ("$G$23", "$AB$22") for c in ("B109", "G109")}   # la calibración del picnómetro tomaba una celda vacía
     resultados["K30"] = ("#REF!", "GS!G26")                             # la Gs quedó sin enlace al cambiar la hoja GS
-    # El ID del informe suma una celda auxiliar (R9) que la app no llena: sin esto saldría con un guion doble.
-    resultados["M10"] = ('CONCATENATE(N9,," ",P9,"-",R9,"-",F12,"-",I12)', 'CONCATENATE(N9,," ",P9,"-",F12,"-",I12)')
     resultados["Z30"] = ("100-X30", "100-Z28")                        # «% que pasa» = 100 − % retenido
     cc, cr, av = "ABS(H45-H44)/(LOG(C45)-LOG(C44))", "ABS(H45-H48)/(LOG(C45)-LOG(C48))", "ABS((H41-H40)/(C41-C40))"
     if len(filas_carga) >= 2:
