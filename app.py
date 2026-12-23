@@ -148,7 +148,7 @@ TEMPLATE_PROCTOR = os.path.join(BASE_DIR, "templates", "GDA-FLC-002_proctor_cbr.
 TEMPLATE_MATERIA_ORGANICA = os.path.join(BASE_DIR, "templates", "GDA-FLC-003_materia_organica.xlsx")
 TEMPLATE_LIMITE_CONTRACCION = os.path.join(BASE_DIR, "templates", "GDA-FLC-022_limite_contraccion.xlsx")
 TEMPLATE_CONSOLIDACION = os.path.join(BASE_DIR, "templates", "GDA-FLC-009_consolidacion.xlsx")
-TEMPLATE_COMPRESION_INCONFINADA = os.path.join(BASE_DIR, "templates", "GDA-FLC-008_compresion_inconfinada.xlsm")
+TEMPLATE_COMPRESION_INCONFINADA = os.path.join(BASE_DIR, "templates", "GDA-FLC-008_compresion_inconfinada.xlsx")
 TEMPLATE_COMPRESION_ROCA = os.path.join(BASE_DIR, "templates", "GDA-FLC-043_compresion_roca.xlsx")
 # Estas dos plantillas traen de fábrica 5 hojas ocultas ("PE4-3 M10", etc.) con datos reales de proyectos
 # anteriores de OTROS clientes — nunca se llenan, pero tampoco se quitaban solas (ver _quitar_hojas_ajenas,
@@ -1429,10 +1429,10 @@ EQUIPO_CONSOLIDACION = _BALANZAS_LAB + ["Termómetro GDA-E-126"] + _HORNOS_LAB
 # = a·T + b, con T en °C.
 CONS_PIC_CALIBRACION = {1: (-0.1428, 688.64), 2: (-0.1158, 694.37), 3: (-0.0614, 349.31),
                         4: (-0.0655, 344.51), 5: (-0.0652, 344.03), 6: (-0.061, 355.9)}
-# Compresión inconfinada (INV E-152) — bitácora GDA-FL-005 y plantilla GDA-FLC-008 (.xlsm).
+# Compresión inconfinada (INV E-152) — bitácora GDA-FL-005 y plantilla GDA-FLC-008 (.xlsx).
 CI_DEFORMACIONES = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 120, 140, 160, 180, 200, 220, 240, 260, 280, 300,
                     330, 360, 390, 420, 450, 480, 510, 540, 650, 700, 750, 800, 900, 1000]  # 0.001 in
-CI_FILA_MAQUINA, CI_MAX_MAQUINA = 26, 33  # los datos de la máquina empiezan en la fila del cero (26)
+CI_FILA_MAQUINA, CI_MAX_MAQUINA = 26, 34  # los datos de la máquina empiezan en la fila del cero (26)
 CI_FILAS_EXCEL = list(range(27, 59))  # la plantilla trae 32 filas de lectura (la 26 es el cero)
 CI_CONDICIONES = ["Inalterada", "Compactada", "Remodelada"]
 CI_MUESTREOS = ["Tubo Shelby", "SPT", "NQ - Barrena", "HQ - Barrena"]
@@ -12983,8 +12983,8 @@ def _textos_compartidos(xlsx_path):
 
 @_exportacion_controlada
 def generar_excel_compresion_inconfinada(codigo, perf_codigo, muestra, project, data, observaciones_ensayo=""):
-    """Compresión inconfinada (GDA-FLC-008, INV E-152). Se llena la hoja GUIA: encabezado, dimensiones, masa, humedad y las
-    lecturas de carga/deformación (columnas P, R y U, que en la plantilla reciben los datos de la máquina); esfuerzo, qu y
+    """Compresión inconfinada (GDA-FLC-008, INV E-152). Se llena la hoja FORMATO: encabezado, dimensiones, masa, humedad y las
+    lecturas de carga/deformación (columna T: tiempo en segundos, C: fuerza, E: deformación en mm); esfuerzo, qu y
     Su los calcula el Excel. La plantilla trae formas, grupos (plano de falla, firmas), casillas y un gráfico que openpyxl
     no conserva, por eso los valores se escriben directo en el XML de la hoja."""
     data = con_humedad_de_la_muestra("compresion-inconfinada", data, muestra)   # la humedad más reciente de la muestra
@@ -13024,9 +13024,11 @@ def generar_excel_compresion_inconfinada(codigo, perf_codigo, muestra, project, 
     c["F22"] = to_float(data.get("ci_velocidad"))
 
     for fila, t, mm, fuerza in _ci_puntos(data):
-        c[f"P{fila}"] = t
-        c[f"R{fila}"] = fuerza
-        c[f"U{fila}"] = mm
+        c[f"T{fila}"] = t
+        c[f"C{fila}"] = fuerza
+        c[f"E{fila}"] = mm
+    if (observaciones_ensayo or "").strip():
+        c["D76"] = observaciones_ensayo.strip()
 
     with open(TEMPLATE_COMPRESION_INCONFINADA, "rb") as f:
         plantilla = f.read()
@@ -17502,8 +17504,8 @@ def render_assay_form(prueba=False):
             "Descargar Excel (plantilla oficial de Compresión Inconfinada)", icon=":material/download:",
             on_click=_marcar_emision, args=(codigo, perf_codigo),
             data=lambda: generar_excel_compresion_inconfinada(codigo, perf_codigo, muestra, project, data, assay.get("observations", "")),
-            file_name=f"Compresion_inconfinada_{muestra['id_unico']}.xlsm",
-            mime="application/vnd.ms-excel.sheet.macroEnabled.12", use_container_width=True, key="dl_compresion_inconfinada")
+            file_name=f"Compresion_inconfinada_{muestra['id_unico']}.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True, key="dl_compresion_inconfinada")
 
     if not motivo_no_realizado and not exportacion_en_revision and assay["tipo"] == "compresion-roca" and muestra:
         st.markdown("---")

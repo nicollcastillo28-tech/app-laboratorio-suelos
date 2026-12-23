@@ -37,9 +37,9 @@
   },
   {
     "codigo": "GDA-FLC-008",
-    "origen": "Versión vigente anterior; actualización pendiente",
-    "destino": "GDA-FLC-008_compresion_inconfinada.xlsm",
-    "sha256": "24fb536c7645fe606052b14b15e2e989a1fc256f539b267845b63878854a6f9f"
+    "origen": "GDA-FLC-008 COMPRESIÓN INCONFINADA.xlsx",
+    "destino": "GDA-FLC-008_compresion_inconfinada.xlsx",
+    "sha256": "96ad1b286e036f934a3cd388ed19e6881d2859adfce1f4cb3cec52530e3b638a"
   },
   {
     "codigo": "GDA-FLC-009",
@@ -129,7 +129,7 @@
     "codigo": "GDA-FLC-043",
     "origen": "GDA-FLC-043 INFORME DE RESULTADOS COMPRESION EN ROCA METODO B.xlsx",
     "destino": "GDA-FLC-043_compresion_roca.xlsx",
-    "sha256": "e537d41c987b755f7a4c3396b63cce77b9c757899ab90bcf380b33678c6ca765"
+    "sha256": "01bf89817454a7c1b1dc60d559b698b2b4d2bacd3e3036266465d96142be49ca"
   },
   {
     "codigo": "GDA-FLC-044",
